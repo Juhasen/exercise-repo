@@ -1,0 +1,12 @@
+# Edge policy for site KRK-1, change CHG-8812 (2026-11-02)
+default deny
+
+prio=10 deny any from 127.0.0.0/8 to any name=bogon-loopback
+prio=20 allow tcp from 10.10.0.0/16 to 192.168.10.0/24 port ssh log name=admin-ssh
+prio=50 allow tcp from any to 192.168.20.10 port https name=web-https
+prio=60 allow udp from 10.0.0.0/8 to any port dns name=outbound-dns
+
+# CHG-8812: block outbound connections to unprivileged ports (malware C2 traffic)
+prio=80 deny tcp from 10.0.0.0/8 to any port 1024-65535 log name=block-high-ports
+
+prio=100 allow tcp from 10.0.0.0/8 to any name=outbound-tcp

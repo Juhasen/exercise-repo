@@ -1,0 +1,43 @@
+# Edge policy for site WRO-2
+# Owner: network security team. Change only through the policy review board.
+
+default deny
+
+# --- anti-spoofing -------------------------------------------------------
+prio=10 deny any from 0.0.0.0/8 to any name=bogon-zero
+prio=10 deny any from 127.0.0.0/8 to any name=bogon-loopback
+prio=10 deny any from 169.254.0.0/16 to any name=bogon-linklocal
+prio=10 deny any from 224.0.0.0/4 to any name=bogon-multicast
+
+# --- administration ------------------------------------------------------
+prio=20 allow tcp from 10.10.0.0/16 to 192.168.10.0/24 port ssh log name=admin-ssh
+prio=20 allow tcp from 10.10.0.0/16 to 192.168.10.0/24 port 3389 log name=admin-rdp
+prio=25 deny tcp from any to 192.168.10.0/24 port ssh log name=admin-ssh-other
+
+# --- published services --------------------------------------------------
+prio=50 allow tcp from any to 192.168.20.10 port https name=web-https
+prio=50 allow tcp from any to 192.168.20.10 port http name=web-http
+prio=50 allow tcp from any to 192.168.20.11 port https name=web2-https
+prio=50 allow udp from 10.0.0.0/8 to 192.168.30.53 port dns name=dns-internal
+prio=50 allow tcp from 10.0.0.0/8 to 192.168.30.53 port dns name=dns-internal-tcp
+prio=55 allow udp from 192.168.30.53 port dns to any name=dns-replies
+prio=60 reject tcp from any to 192.168.20.0/24 port 8000-8999 name=app-range
+prio=60 allow tcp from 10.20.0.0/16 to 192.168.40.0/24 port 5432 name=db-reporting
+
+# --- monitoring ----------------------------------------------------------
+prio=70 log tcp from any to any port rdp name=rdp-watch
+prio=70 allow udp from 192.168.50.0/24 to 10.0.0.0/8 port snmp name=monitoring-snmp
+prio=70 allow icmp from 192.168.50.0/24 to any name=monitoring-ping
+
+# --- partners ------------------------------------------------------------
+include partners.txt
+
+# --- outbound ------------------------------------------------------------
+prio=100 allow icmp from 10.0.0.0/8 to any name=outbound-ping
+prio=100 allow tcp from 10.0.0.0/8 to any port https name=outbound-https
+prio=100 allow tcp from 10.0.0.0/8 to any port http name=outbound-http
+prio=100 deny tcp from 10.30.0.0/16 to any name=guest-tcp
+prio=100 allow udp from 10.0.0.0/8 to any port ntp name=outbound-ntp
+prio=120 deny udp from any to any port 137-139 name=netbios
+prio=120 deny tcp from any to any port 445 name=smb
+prio=200 allow tcp from 10.0.0.0/8 to !10.0.0.0/8 name=outbound-tcp disabled
