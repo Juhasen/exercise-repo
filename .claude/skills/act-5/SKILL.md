@@ -4,7 +4,7 @@ description: Act 5 of the workshop. Writes the EPIC-112 test plan with automated
 model: sonnet
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Write(work/EPIC-112/test-plan.md) Edit(work/EPIC-112/test-plan.md) Agent Skill(write-test-plan)
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 5: Test plan

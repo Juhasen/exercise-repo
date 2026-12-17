@@ -4,7 +4,7 @@ description: Act 1 of the workshop. Archeology of the fwpe module before any cha
 model: opus
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Write(knowledge/**) Write(GLOSSARY.md) Write(work/scratch/**) Edit(knowledge/**) Edit(GLOSSARY.md) Bash(cmake *) Bash(ctest *) Bash(build/*) Agent
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 1: Archeology

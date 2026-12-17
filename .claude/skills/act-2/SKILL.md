@@ -4,7 +4,7 @@ description: Act 2 of the workshop. Writes the architecture decision record for 
 model: opus
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Write(docs/adr/**) Edit(docs/adr/**) Edit(knowledge/index.md) Agent Skill(write-adr)
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 2: ADR

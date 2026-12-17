@@ -4,7 +4,7 @@ description: Act 3 of the workshop. Writes the EPIC-112 spec from the ADR and ru
 model: opus
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Write(work/EPIC-112/**) Edit(work/EPIC-112/**) Agent Skill(write-spec) Skill(review-spec)
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 3: Spec and spec review

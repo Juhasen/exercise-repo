@@ -4,7 +4,7 @@ description: Act 4 of the workshop. Turns the accepted EPIC-112 spec into a stor
 model: sonnet
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Write(work/EPIC-112/story-plan.md) Edit(work/EPIC-112/story-plan.md) Agent Skill(write-story-plan)
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 4: Story plan

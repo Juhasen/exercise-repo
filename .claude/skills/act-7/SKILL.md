@@ -4,7 +4,7 @@ description: Act 7 of the workshop. Two-axis review of the EPIC-112 change by th
 model: opus
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git add -N *) Write(work/EPIC-112/**) Edit(work/EPIC-112/review.md) Agent Skill(review-diff)
-disallowed-tools: Edit(src/**) Write(src/**) Edit(tests/**) Write(tests/**)
+disallowed-tools: Edit(src/**) Edit(tests/**)
 ---
 
 # Act 7: Two-axis review

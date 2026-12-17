@@ -37,7 +37,7 @@ if not "%MODE%"=="" goto usage
 if "%ACT%"=="6" (
     claude "/act-6" --permission-mode acceptEdits
 ) else (
-    claude "/act-%ACT%" --permission-mode acceptEdits --disallowedTools "Edit(src/**)" "Write(src/**)" "Edit(tests/**)" "Write(tests/**)"
+    claude "/act-%ACT%" --permission-mode acceptEdits --disallowedTools "Edit(src/**)" "Edit(tests/**)"
 )
 exit /b %ERRORLEVEL%
 
@@ -67,7 +67,7 @@ if not exist "%FWPE_SESSIONS%\act-%ACT%.jsonl" goto nosession
 if "%ACT%"=="6" (
     claude --resume "%FWPE_SESSIONS%\act-%ACT%.jsonl" --fork-session --permission-mode acceptEdits
 ) else (
-    claude --resume "%FWPE_SESSIONS%\act-%ACT%.jsonl" --fork-session --permission-mode acceptEdits --disallowedTools "Edit(src/**)" "Write(src/**)" "Edit(tests/**)" "Write(tests/**)"
+    claude --resume "%FWPE_SESSIONS%\act-%ACT%.jsonl" --fork-session --permission-mode acceptEdits --disallowedTools "Edit(src/**)" "Edit(tests/**)"
 )
 exit /b %ERRORLEVEL%
 
