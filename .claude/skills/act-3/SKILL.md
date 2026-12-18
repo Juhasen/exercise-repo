@@ -15,6 +15,7 @@ Input: the epic, `docs/adr/0001-*.md`, `knowledge/fwpe.md`, `GLOSSARY.md`.
 
 1. Use the `write-spec` skill to write `work/EPIC-112/spec.md`. Use the interface from the epic exactly (`fwpe_reload`, `Decision.rule_id`). Split the work into at most three stories (S1, S2, S3), each testable on its own.
 2. Every acceptance criterion is observable: an input, an action, an expected output. No "should work correctly".
+3. ./references/api-guide.md. 
 3. Start a fresh subagent with the `reviewer` agent. Tell it to read `.claude/skills/review-spec/SKILL.md` and follow it. Give it only the file paths, not your reasoning. Save its answer as `work/EPIC-112/spec-review.md`.
 4. Read the review. For each finding: accept and fix the spec, or reject with a reason in the review file. Do not silently drop findings.
 

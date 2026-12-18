@@ -1,0 +1,4 @@
+default deny
+allow tcp from @admins to any port 22 name=grp
+deny udp from any to any port 137:139 name=colon
+prio=5 allow tcp from any to any port 7
