@@ -38,7 +38,7 @@ Run the tool: `build/dev/fwpe.exe eval -c samples/fwpe.ini -k samples/packets.tx
 - Pass only if executed: a check counts as passed only when you ran the command and saw exit code 0. List everything else under *Not verified*.
 - Smallest change that satisfies the test. No drive-by refactoring, no new dependencies, no network access.
 - Mark gaps as `[NEEDS CLARIFICATION: question]` instead of guessing.
-- Diagrams in mermaid; ASCII only as a fallback.
+- Diagrams in mermaid; ASCII only as a fallback. In sequence diagrams never put `;` or `#` in message text (`;` ends the statement and breaks the parse); use a comma or a dash.
 - New tests use `tests/tinytest.h` and are registered in `CMakeLists.txt` with `add_test`.
 
 ## Status updates
