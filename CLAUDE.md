@@ -9,13 +9,14 @@ fwpe (Firewall Policy Evaluator) is a legacy C++ module (C-with-classes style, c
 | `src/` | The module: parser, rule table, matcher, cache, stats, logger, CLI (`main.cpp`) |
 | `tests/` | `tinytest.h` (single-header framework) and smoke tests |
 | `docs/` | Confluence export, outdated; verify every claim against the code |
-| `epics/` | Business needs: `EPIC-112` (group work), `DEMO-7` (instructor demo) |
+| `epics/` | Business needs: `EPIC-112` (group work), `DEMO-7` (instructor demo), `TICKET-diff-noise` (day 2 ticket for `/ticket-to-pr`) |
 | `incidents/` | Incident reports with policy and capture files for replay |
 | `samples/` | Example policy, include file, groups, capture, `fwpe.ini` |
 | `knowledge/` | Knowledge notes in OKF format, `index.md` lists them |
 | `docs/adr/` | Architecture decision records |
 | `work/EPIC-112/` | Artifacts of the current epic: spec, reviews, plans, validation |
-| `.claude/` | Skills (`/act-1` ... `/act-7`, artifact skills, `/retro`), agents, rules |
+| `.claude/` | Skills (`/act-1` ... `/act-7`, `/ticket-to-pr`, artifact skills, `/tdd`, `/grilling`, `/retro`), agents, rules |
+| `work/<id>/` | Artifacts of one ticket run by `/ticket-to-pr` |
 
 ## Build and test
 
@@ -43,7 +44,7 @@ Run the tool: `build/dev/fwpe.exe eval -c samples/fwpe.ini -k samples/packets.tx
 
 ## Status updates
 
-When asked for a status (incident, build, review), answer in at most 7 lines: component, exact error, time, impact, what was verified, what was not, who or what is next.
+When asked for a status (incident, build, review), keep it short enough to scan and cover: component, exact error, time, impact, what was verified, what was not, who or what is next.
 
 ## Model routing
 
@@ -63,6 +64,10 @@ Delegate wide searches and long build logs to `code-scout` and keep only its sum
 | Architect / senior | ADR, review |
 | Manual QA | manual part of the test plan, testability of the spec |
 | Automation QA | automated part of the test plan, tests in act 6 |
-| Security | risks in the ADR, security review of the diff |
+| Security | risks in the ADR and the spec, gaps listed under *Not verified* |
 | DevOps | build and test steps in validation |
-| TL | gate 1 (spec) and gate 2 (validation and review) |
+| Everyone | gate 1 (spec) and gate 2 (validation and review): you decide on the evidence |
+
+## Your own tickets
+
+Use `/ticket-to-pr <ticket file or issue number>`. It runs one ticket through the same stages as the acts (archeology, spec, plans, implementation, validation, review, PR text) in `work/<id>/`, stops at gate 1 (spec) and gate 2 (review), and ends with `PR.md`. The acts `/act-1` ... `/act-7` are the guided version for EPIC-112 only.

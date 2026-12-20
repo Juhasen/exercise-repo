@@ -42,8 +42,10 @@ Behind schedule? `act.cmd N backup` switches to a reference state after act N on
 
 ## Other skills
 
-`/write-adr`, `/write-spec`, `/review-spec`, `/write-story-plan`, `/write-test-plan`, `/validate`, `/review-diff`, `/retro`. Agents: `code-scout` (Haiku, read-only) and `reviewer` (Opus, read-only).
+`/write-adr`, `/write-spec`, `/review-spec`, `/write-story-plan`, `/write-test-plan`, `/validate`, `/review-diff`, `/archeology`, `/implement`, `/write-pr`, `/retro`. For your own tickets: `/ticket-to-pr <ticket file or issue number>` (see `CLAUDE.md`). Agents: `code-scout` (Haiku, read-only) and `reviewer` (Opus, read-only).
 
 ## Optional exercise
 
 `incidents/INC-2291-high-ports-not-blocked.md`: diagnose an incident from production with Claude leading: reproduction, hypotheses with evidence, regression test, fix, validation report.
+
+Note for copying skills to another repo: `archeology` uses the note template in `.claude/skills/act-1/okf-concept-template.md`, so copy that file too.

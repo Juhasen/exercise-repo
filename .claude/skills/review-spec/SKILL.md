@@ -12,7 +12,7 @@ You did not write this spec. Look for what will break in implementation or accep
 2. Every criterion is observable and testable as written.
 3. The interface matches the epic exactly (names, types, files).
 4. Claims about existing behaviour match the code (cite `file:line`).
-5. Concurrency: what happens when evaluations run during the change.
+5. Concurrency: only if the ticket touches shared state or threads; otherwise write "not applicable".
 6. Failure paths: partial input, missing files, invalid data.
 7. Nothing in the spec depends on `docs/` without checking the code.
 8. Scope: nothing outside the epic, nothing missing from it.
