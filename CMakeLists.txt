@@ -32,3 +32,7 @@ add_test(NAME smoke COMMAND smoke_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(rule_id_test tests/rule_id_test.cpp)
 target_link_libraries(rule_id_test PRIVATE fwpe_core)
 add_test(NAME rule_id COMMAND rule_id_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+add_executable(diff_test tests/diff_test.cpp)
+target_link_libraries(diff_test PRIVATE fwpe_core)
+add_test(NAME diff COMMAND diff_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

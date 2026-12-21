@@ -2,8 +2,8 @@
  * policy_diff.cpp - compare two policy files
  *
  * Used by the change board before a policy goes live. Rules are
- * paired by name; unnamed rules are paired by their position among
- * the unnamed rules of the same priority.
+ * paired one-to-one: by name (k-th with k-th), then unnamed rules by
+ * content, then leftover unnamed rules by priority and order.
  *
  * The rule table is a single global, so both files are loaded one
  * after the other and the first one is kept in a private copy.
@@ -74,41 +74,68 @@ static int same_rule(const Rule* a, const Rule* b)
            (a->flags & (RF_LOG | RF_DISABLED)) == (b->flags & (RF_LOG | RF_DISABLED));
 }
 
-static int unnamed_rank(const RuleSet* set, int idx)
+/*
+ * Pairs every new rule with at most one old rule (each old rule once).
+ * 1. named: k-th new rule named N with k-th old rule named N
+ * 2. unnamed: first free unnamed old rule with the same content
+ * 3. unnamed leftovers: first free unnamed old rule of the same priority
+ * partner[i] is the old index or -1; seen[j] is set for paired old rules.
+ */
+static void pair_rules(const RuleSet* o, const RuleSet* n, int* partner, char* seen)
 {
     int i;
-    int rank = 0;
-    for (i = 0; i < idx; i++) {
-        if (set->rules[i].name[0] == '\0' && set->rules[i].prio == set->rules[idx].prio) {
-            rank++;
+    int j;
+    int pass;
+    for (i = 0; i < n->count; i++) {
+        partner[i] = -1;
+    }
+    for (pass = 1; pass <= 3; pass++) {
+        for (i = 0; i < n->count; i++) {
+            const Rule* r = &n->rules[i];
+            if (partner[i] >= 0 || (pass == 1) != (r->name[0] != '\0')) {
+                continue;
+            }
+            for (j = 0; j < o->count; j++) {
+                const Rule* q = &o->rules[j];
+                if (seen[j]) {
+                    continue;
+                }
+                if (pass == 1 ? strcmp(q->name, r->name) == 0 :
+                    q->name[0] == '\0' && (pass == 2 ? same_rule(q, r) : q->prio == r->prio)) {
+                    partner[i] = j;
+                    seen[j] = 1;
+                    break;
+                }
+            }
         }
     }
-    return rank;
 }
 
-static int find_partner(const RuleSet* in, const RuleSet* from, int idx)
+/*
+ * Marks both rules of every pair of same-priority rules whose relative
+ * order differs between the files. Rules with a different priority never
+ * take part (their change is reported as changed).
+ */
+// ponytail: O(n^2), ceiling FW_MAX_RULES (4096); sort-based inversion count if it matters
+static void mark_moved(const RuleSet* o, const RuleSet* n, const int* partner, char* moved)
 {
-    const Rule* r = &from->rules[idx];
-    int i;
-    int rank;
-    if (r->name[0] != '\0') {
-        for (i = 0; i < in->count; i++) {
-            if (strcmp(in->rules[i].name, r->name) == 0) {
-                return i;
+    int p;
+    int q;
+    for (p = 0; p < n->count; p++) {
+        if (partner[p] < 0 || o->rules[partner[p]].prio != n->rules[p].prio) {
+            continue;
+        }
+        for (q = p + 1; q < n->count; q++) {
+            if (partner[q] < 0 || o->rules[partner[q]].prio != n->rules[q].prio ||
+                n->rules[q].prio != n->rules[p].prio) {
+                continue;
+            }
+            if (partner[p] > partner[q]) {
+                moved[p] = 1;
+                moved[q] = 1;
             }
         }
-        return -1;
     }
-    rank = unnamed_rank(from, idx);
-    for (i = 0; i < in->count; i++) {
-        if (in->rules[i].name[0] == '\0' && in->rules[i].prio == r->prio) {
-            if (rank == 0) {
-                return i;
-            }
-            rank--;
-        }
-    }
-    return -1;
 }
 
 static void describe(FILE* out, char tag, const Rule* r)
@@ -129,6 +156,8 @@ int policy_diff(const char* oldPath, const char* newPath, FILE* out, DiffSummary
     RuleSet newSet;
     DiffSummary local;
     char* seen = NULL;
+    int* partner = NULL;
+    char* moved = NULL;
     int i;
 
     if (out == NULL) {
@@ -150,27 +179,37 @@ int policy_diff(const char* oldPath, const char* newPath, FILE* out, DiffSummary
     }
     if (oldSet.count > 0) {
         seen = (char*)calloc((size_t)oldSet.count, 1);
-        if (seen == NULL) {
-            free_rules(&oldSet);
-            free_rules(&newSet);
-            set_last_error("out of memory");
-            return -1;
-        }
+    }
+    if (newSet.count > 0) {
+        partner = (int*)malloc((size_t)newSet.count * sizeof(int));
+        moved = (char*)calloc((size_t)newSet.count, 1);
+    }
+    if ((oldSet.count > 0 && seen == NULL) ||
+        (newSet.count > 0 && (partner == NULL || moved == NULL))) {
+        free(seen);
+        free(partner);
+        free(moved);
+        free_rules(&oldSet);
+        free_rules(&newSet);
+        set_last_error("out of memory");
+        return -1;
     }
 
+    /* (a) pair */
+    pair_rules(&oldSet, &newSet, partner, seen);
+    /* (b) moved detection */
+    mark_moved(&oldSet, &newSet, partner, moved);
+    /* (c) print */
     for (i = 0; i < newSet.count; i++) {
-        int j = find_partner(&oldSet, &newSet, i);
+        int j = partner[i];
         if (j < 0) {
             describe(out, '+', &newSet.rules[i]);
             sum->added++;
-            continue;
-        }
-        seen[j] = 1;
-        if (!same_rule(&oldSet.rules[j], &newSet.rules[i])) {
+        } else if (!same_rule(&oldSet.rules[j], &newSet.rules[i])) {
             describe(out, '-', &oldSet.rules[j]);
             describe(out, '+', &newSet.rules[i]);
             sum->changed++;
-        } else if (j != i) {
+        } else if (moved[i]) {
             fprintf(out, "~ %s moved from position %d to %d\n",
                     newSet.rules[i].name[0] ? newSet.rules[i].name : "(unnamed)", j, i);
             sum->moved++;
@@ -188,6 +227,8 @@ int policy_diff(const char* oldPath, const char* newPath, FILE* out, DiffSummary
             sum->added, sum->removed, sum->changed, sum->moved, sum->unchanged);
 
     free(seen);
+    free(partner);
+    free(moved);
     free_rules(&oldSet);
     free_rules(&newSet);
     return (sum->added || sum->removed || sum->changed || sum->moved) ? 1 : 0;
