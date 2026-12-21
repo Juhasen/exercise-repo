@@ -10,7 +10,7 @@ Input: `work/<id>/spec.md`, `story-plan.md`, `test-plan.md`. The story id comes 
 
 Done when: `ctest --preset <preset>` exits 0 and runs the new tests of the story.
 
-0. If the skill `mattpocock-skills:tdd` is available, call the Skill tool with it and follow it. If it is not available (no plugin, no network), read `.claude/skills/tdd/SKILL.md` and `tdd/tests.md` instead: that is an adapted copy of the same skill. Either way, follow it for steps 2 and 3, with the seams taken from the test plan and not asked of a human: tests only at the seams named in the test plan, one vertical slice at a time (one test, one minimal change), red before green, no tautological tests.
+0. Call the Skill tool with `mattpocock-skills:tdd` and follow it for steps 2 and 3, with the seams taken from the test plan and not asked of a human: tests only at the seams named in the test plan, one vertical slice at a time (one test, one minimal change), red before green, no tautological tests.
 1. Read the story in the plan: files, order, proving test, behaviour that must not break.
 2. Write the automated tests of the story from the test plan, register them in `CMakeLists.txt` when needed, build and run them. They must fail for the expected reason. Quote that failure.
 3. Implement the smallest change that makes them pass. Edit only the files listed in the *Files* section of the plan. If another file must change, stop and report it.

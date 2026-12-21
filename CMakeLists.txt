@@ -28,3 +28,7 @@ enable_testing()
 add_executable(smoke_test tests/smoke_test.cpp)
 target_link_libraries(smoke_test PRIVATE fwpe_core)
 add_test(NAME smoke COMMAND smoke_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+add_executable(rule_id_test tests/rule_id_test.cpp)
+target_link_libraries(rule_id_test PRIVATE fwpe_core)
+add_test(NAME rule_id COMMAND rule_id_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

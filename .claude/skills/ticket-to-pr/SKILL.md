@@ -33,7 +33,7 @@ Ticket: $ARGUMENTS
 | 6 | Test plan | `.claude/skills/write-test-plan/SKILL.md` | sonnet | `test-plan.md` |
 | 7 | Implementation, one story per run (the row stays `todo` until every story in `story-plan.md` is done; write `S1 done, S2 todo` in its note) | `.claude/skills/implement/SKILL.md` (which follows `.claude/skills/tdd/SKILL.md`) | sonnet | code and tests, `implementation.md` |
 | 8 | Validation | `.claude/skills/validate/SKILL.md` | sonnet | `validation.md` |
-| 9 | Review | `.claude/skills/review-diff/SKILL.md`, one `reviewer` agent per axis (Standards with the smell baseline, Spec, Risk). If the skill `mattpocock-skills:code-review` is available, also run it on the diff since the base commit and append its two reports to `review.md` under "Cross-check: Pocock code-review", unmerged | opus | `review.md` |
+| 9 | Review | `.claude/skills/review-diff/SKILL.md`, one `reviewer` agent per axis (Standards with the smell baseline, Spec, Risk). Also call the Skill tool with `mattpocock-skills:code-review` and run it on the diff since the base commit and append its two reports to `review.md` under "Cross-check: Pocock code-review", unmerged | opus | `review.md` |
 | | **Gate 2**: human decides merge or not | | | line in STATE.md |
 | 10 | PR text | `.claude/skills/write-pr/SKILL.md` (summary, evidence, merge danger) | sonnet | `PR.md` |
 

@@ -1,0 +1,2 @@
+prio=10 deny tcp from 10.5.0.0/16 to any name=i1
+prio=10 deny tcp from 10.6.0.0/16 to any name=i2

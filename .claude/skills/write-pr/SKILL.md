@@ -40,6 +40,6 @@ Closes: <issue link or ticket id>
 <Findings that were accepted, fixed or rejected, one line each, with the decision.>
 ```
 
-If the skill `mattpocock-skills:pr` is available, call the Skill tool with it for the Summary, Evidence and Merge danger sections and keep the other sections below. If not, use the structure here, which is adapted from the same skill (MIT, see `THIRD-PARTY-NOTICES.md`). Skip preambles, keep prose brief and use the words of `GLOSSARY.md`.
+Call the Skill tool with `mattpocock-skills:pr` for the Summary, Evidence and Merge danger sections and keep the other sections below. Skip preambles, keep prose brief and use the words of `GLOSSARY.md`.
 
 Rules: facts only from the artifacts; no claim the validation report does not support; no secrets or internal host names. Do not run `git push` or `gh pr create`. Return a status of at most 7 lines.

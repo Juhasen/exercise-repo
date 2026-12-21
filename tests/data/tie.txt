@@ -1,0 +1,11 @@
+# tie order test
+# lines 7-10 share prio 10
+#
+#
+#
+#
+prio=10 deny tcp from 10.1.0.0/16 to any name=t7
+prio=10 deny tcp from 10.2.0.0/16 to any name=t8
+prio=10 deny tcp from 10.3.0.0/16 to any name=t9
+prio=10 deny tcp from 10.4.0.0/16 to any name=t10
+include tie_inc.txt

@@ -1,0 +1,20 @@
+allow  #4/admin-ssh             tcp 10.10.1.5:51000 -> 192.168.10.20:22 bytes=320
+deny   #6/admin-ssh-other       tcp 10.99.1.5:51001 -> 192.168.10.20:22 bytes=320
+allow  #7/web-https             tcp 198.18.4.7:40000 -> 192.168.20.10:443 bytes=1500
+allow  #8/web-http              tcp 198.18.4.7:40001 -> 192.168.20.10:80 bytes=900
+reject #13/app-range            tcp 198.18.4.8:40002 -> 192.168.20.15:8080 bytes=600
+allow  #10/dns-internal         udp 10.1.2.3:53000 -> 192.168.30.53:53 bytes=80
+allow  #12/dns-replies          udp 192.168.30.53:53 -> 10.1.2.3:53000 bytes=200
+allow  #17/monitoring-ping      icmp 192.168.50.4 -> 10.1.2.3 bytes=84
+allow  #18/partner-acme         tcp 203.0.113.9:41000 -> 192.168.20.12:443 bytes=1400
+allow  #19/partner-globex       tcp 198.51.100.66:41001 -> 192.168.20.12:443 bytes=1400
+allow  #23/outbound-https       tcp 10.1.2.3:52000 -> 93.184.216.34:443 bytes=1200
+allow  #23/outbound-https       tcp 10.30.4.4:52001 -> 93.184.216.34:443 bytes=1200
+deny   #25/guest-tcp            tcp 10.30.4.4:52002 -> 93.184.216.34:22 bytes=300
+allow  #26/outbound-ntp         udp 10.1.2.3:123 -> 162.159.200.1:123 bytes=76
+deny   #1/bogon-loopback        tcp 127.0.0.1:52003 -> 192.168.20.10:443 bytes=60
+allow  #14/db-reporting         tcp 10.20.5.5:52004 -> 192.168.40.7:5432 bytes=900
+deny   default                  tcp 10.1.2.3:52005 -> 192.168.10.20:3389 bytes=500
+deny   #27/netbios              udp 10.1.2.3:52006 -> 192.168.99.9:138 bytes=230
+18 packet(s), 17 decided by a rule, 1 by the default action, 4 worker(s), 0.004 s
+last decision by rule #27/netbios

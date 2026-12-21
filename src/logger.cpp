@@ -14,9 +14,12 @@
 #include <string.h>
 #include <time.h>
 
+#include <mutex>
+
 static FILE*         s_log = NULL;
 static int           s_level = LOG_INFO;
 static unsigned long s_lines = 0;
+static std::mutex    s_logMutex;
 
 static const char* s_levelNames[] = { "ERROR", "WARN", "INFO", "DEBUG" };
 
@@ -76,7 +79,7 @@ int log_level_from_name(const char* s)
     return -1;
 }
 
-static void write_prefix(FILE* out, int level)
+static void format_prefix(char* buf, size_t cap, int level)
 {
     char ts[32];
     time_t now = time(NULL);
@@ -86,23 +89,33 @@ static void write_prefix(FILE* out, int level)
     } else {
         strcpy(ts, "0000-00-00 00:00:00");
     }
-    fprintf(out, "%s %-5s ", ts, s_levelNames[level]);
+    snprintf(buf, cap, "%s %-5s ", ts, s_levelNames[level]);
 }
 
+/*
+ * One line is formatted into a local buffer and written with one
+ * fwrite under a mutex, so lines of concurrent workers do not mix.
+ */
 void log_msg(int level, const char* fmt, ...)
 {
-    FILE* out;
+    char line[FW_MAX_LINE + 512];
+    size_t n;
     va_list ap;
 
     if (level > s_level || level < LOG_ERROR) {
         return;
     }
-    out = s_log != NULL ? s_log : stderr;
-    write_prefix(out, level);
+    format_prefix(line, sizeof(line), level);
+    n = strlen(line);
     va_start(ap, fmt);
-    vfprintf(out, fmt, ap);
+    vsnprintf(line + n, sizeof(line) - n - 1, fmt, ap);
     va_end(ap);
-    fputc('\n', out);
+    n = strlen(line);
+    line[n++] = '\n';
+
+    std::lock_guard<std::mutex> lock(s_logMutex);
+    FILE* out = s_log != NULL ? s_log : stderr;
+    fwrite(line, 1, n, out);
     fflush(out);
     s_lines++;
 }
@@ -119,26 +132,40 @@ const char* decision_str(const Decision* d)
     return b;
 }
 
+static void format_label(char* b, size_t cap, int idx)
+{
+    if (idx < 0) {
+        str_copy(b, "default", cap);
+    } else if (idx < g_ruleCount && g_rules[idx].name[0] != '\0') {
+        snprintf(b, cap, "#%d/%s", idx, g_rules[idx].name);
+    } else {
+        snprintf(b, cap, "#%d", idx);
+    }
+}
+
 const char* rule_label(int idx)
 {
     char* b = str_scratch();
-    if (idx < 0) {
-        str_copy(b, "default", str_scratch_size());
-    } else if (idx < g_ruleCount && g_rules[idx].name[0] != '\0') {
-        snprintf(b, str_scratch_size(), "#%d/%s", idx, g_rules[idx].name);
-    } else {
-        snprintf(b, str_scratch_size(), "#%d", idx);
-    }
+    format_label(b, str_scratch_size(), idx);
     return b;
 }
 
+/*
+ * Does not use str_scratch(): workers log concurrently.
+ * Line: decision=<action>[(cached)] rule=<label> rule_id=<n> file=<file|-> <packet>
+ */
 void log_decision(const Packet* p, const Decision* d)
 {
+    char act[32];
+    char label[FW_MAX_NAME + 16];
     if (p == NULL || d == NULL) {
         return;
     }
-    log_msg(LOG_INFO, "decision=%s rule=%s %s",
-            decision_str(d), rule_label(d->rule), format_packet(p).c_str());
+    snprintf(act, sizeof(act), "%s%s", action_name(d->action), d->cached ? "(cached)" : "");
+    format_label(label, sizeof(label), d->rule);
+    log_msg(LOG_INFO, "decision=%s rule=%s rule_id=%d file=%s %s",
+            act, label, d->rule_id, d->file[0] != '\0' ? d->file : "-",
+            format_packet(p).c_str());
 }
 
 unsigned long log_lines_written(void)
