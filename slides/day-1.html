@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pl" data-theme="paloalto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code prowadzi pracę · dzień 1</title>
+  <style>
+    :root {
+      --bg-dark:#0f141c; --bg-dark-card:#181f2c; --bg-light:#f4f6f8; --bg-white:#fff;
+      --text-dark:#12161f; --text-muted:#556275; --text-light:#fff; --text-light-muted:#9ba7b7;
+      --primary:#fa582d; --primary-text:#b93a12; --primary-light:#fff0eb; --accent:#00c0f3; --line:#dce2e8;
+      --success:#2aa876; --shadow:0 24px 70px rgba(15,20,28,.18);
+      --font:"Avenir Next","Segoe UI",Arial,sans-serif; --mono:"SFMono-Regular",Consolas,monospace;
+    }
+    html[data-theme="ocean"] { --primary:#0b78d0; --primary-text:#0a5fa6; --primary-light:#eaf5ff; --accent:#13a8a8; --bg-dark:#0b1725; }
+    html[data-theme="forest"] { --primary:#23805e; --primary-text:#1b6248; --primary-light:#eaf7f0; --accent:#d49b27; --bg-dark:#102019; }
+    html[data-theme="mono"] { --primary:#242933; --primary-text:#242933; --primary-light:#eceff3; --accent:#697586; --bg-dark:#101216; }
+    html[lang="pl"] .en, html[lang="en"] .pl { display:none !important; }
+    * { box-sizing:border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#080b10; font-family:var(--font); color:var(--text-dark); }
+    button { font:inherit; }
+    code, pre { font-family:var(--mono); }
+    code { padding:1px 6px; border-radius:6px; background:var(--bg-light); font-size:.9em; }
+    .dark code { background:rgba(255,255,255,.1); }
+    .deck { position:relative; width:100%; height:100%; display:grid; place-items:center; }
+    .slide-container { position:relative; width:1280px; height:720px; overflow:hidden; background:var(--bg-light); box-shadow:var(--shadow); transform-origin:center; }
+    .slide { position:absolute; inset:0; display:none; padding:54px 68px 48px; background:var(--bg-light); overflow:hidden; }
+    .slide.active { display:block; }
+    .slide.dark { color:var(--text-light); background:var(--bg-dark); }
+    .slide.white { background:var(--bg-white); }
+    .slide::after { content:attr(data-index); position:absolute; right:30px; bottom:20px; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--text-muted); }
+    .slide.dark::after { color:var(--text-light-muted); }
+    .eyebrow { margin:0 0 10px; color:var(--primary-text); font-size:14px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { max-width:1040px; margin-bottom:20px; font-size:60px; line-height:1.03; letter-spacing:-.04em; }
+    h2 { max-width:1120px; margin-bottom:22px; font-size:38px; line-height:1.1; letter-spacing:-.03em; }
+    h3 { margin-bottom:8px; font-size:20px; line-height:1.2; }
+    p { font-size:19px; line-height:1.45; }
+    .lead { max-width:920px; color:var(--text-muted); font-size:23px; line-height:1.35; }
+    .dark .lead { color:var(--text-light-muted); }
+    .muted { color:var(--text-muted); }
+    .accent { color:var(--primary-text); }
+    .dark .eyebrow, .dark .accent { color:var(--primary); }
+    .meta { position:absolute; left:68px; bottom:50px; color:var(--text-light-muted); font-size:15px; font-weight:700; letter-spacing:.04em; }
+    .brand-mark { position:absolute; top:54px; right:68px; display:flex; align-items:center; gap:11px; font-size:13px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+    .brand-mark i { display:block; width:18px; height:18px; background:var(--primary); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+    .hero-orbit { position:absolute; right:-92px; bottom:-195px; width:610px; height:610px; border:1px solid rgba(255,255,255,.16); border-radius:50%; }
+    .hero-orbit::before,.hero-orbit::after { content:""; position:absolute; border-radius:50%; }
+    .hero-orbit::before { inset:84px; border:2px solid rgba(0,192,243,.38); }
+    .hero-orbit::after { inset:180px; background:var(--primary); box-shadow:0 0 0 28px rgba(250,88,45,.15); }
+    .panel { background:var(--bg-white); border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 30px rgba(17,22,31,.06); }
+    .dark .panel { background:var(--bg-dark-card); border-color:rgba(255,255,255,.1); box-shadow:none; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .card { padding:22px 24px; }
+    .card p, .card li { margin:0; color:var(--text-muted); font-size:16px; line-height:1.4; }
+    .dark .card p, .dark .card li { color:var(--text-light-muted); }
+    .card ul { margin:8px 0 0; padding-left:18px; display:grid; gap:6px; }
+    .card .tag { display:inline-block; margin-bottom:12px; padding:4px 9px; border-radius:99px; background:var(--primary-light); color:var(--primary-text); font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; }
+    .card.hot { border-top:5px solid var(--primary); }
+    .card.cool { border-top:5px solid var(--accent); }
+    .card.ok { border-top:5px solid var(--success); }
+    table.t { width:100%; border-collapse:separate; border-spacing:0; font-size:16px; background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    table.t th { padding:11px 14px; text-align:left; background:var(--bg-dark); color:white; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+    table.t td { padding:10px 14px; border-top:1px solid var(--line); vertical-align:top; line-height:1.35; }
+    table.t tr.break td { background:var(--bg-light); color:var(--text-muted); }
+    table.t td:first-child { white-space:nowrap; font-weight:800; }
+    pre.term { margin:0; padding:18px 20px; white-space:pre-wrap; background:var(--bg-dark); color:white; border-radius:12px; font-size:15px; line-height:1.55; }
+    pre.term .dim { color:var(--text-light-muted); } pre.term .ok { color:#6be3b0; } pre.term .bad { color:#ff8a6b; }
+    .ico { display:grid; place-items:center; width:46px; height:46px; margin-bottom:14px; border-radius:13px; background:var(--primary-light); color:var(--primary-text); }
+    .ico svg, .step .dot svg, .mini .dot svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .card.cool .ico { background:#e3f7fd; color:#00799c; }
+    .card.ok .ico { background:#e5f5ee; color:#1d7f58; }
+    .dark .ico { background:rgba(250,88,45,.16); color:var(--primary); }
+    .dark .card.cool .ico { background:rgba(0,192,243,.14); color:var(--accent); }
+    .dark .card.ok .ico { background:rgba(42,168,118,.18); color:#5fd3a2; }
+    .lane { display:grid; grid-template-columns:200px 1fr; gap:28px; align-items:center; }
+    .lane.done { opacity:.45; }
+    .lane-label h3 { margin:0 0 6px; } .lane-label p { margin:0; color:var(--text-muted); font-size:15px; line-height:1.35; }
+    .track { position:relative; display:flex; justify-content:space-between; }
+    .track::before { content:""; position:absolute; left:50px; right:50px; top:35px; height:3px; border-radius:3px; background:linear-gradient(90deg,var(--line),var(--primary)); }
+    .step { position:relative; z-index:1; display:grid; justify-items:center; gap:8px; width:118px; text-align:center; font-size:15px; font-weight:800; line-height:1.2; }
+    .step small { display:block; margin-top:2px; color:var(--text-muted); font-size:12px; font-weight:700; }
+    .step .dot { display:grid; place-items:center; width:72px; height:72px; border-radius:50%; background:var(--bg-white); border:2px solid var(--line); color:var(--text-dark); box-shadow:0 8px 20px rgba(17,22,31,.07); }
+    .step .dot svg { width:30px; height:30px; }
+    .step.gate .dot { background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 0 0 9px var(--primary-light); }
+    .step.gate { color:var(--primary-text); }
+    .mini { display:flex; align-items:flex-start; gap:6px; margin-top:auto; padding-top:22px; border-top:1px dashed var(--line); }
+    .mini .it { display:grid; justify-items:center; gap:6px; width:74px; color:var(--text-muted); font-size:12px; font-weight:800; text-align:center; }
+    .mini .dot { display:grid; place-items:center; width:50px; height:50px; border-radius:50%; background:var(--bg-light); color:var(--text-dark); }
+    .mini .ar { padding-top:15px; color:var(--text-muted); font-weight:900; }
+    .mini .it.bad .dot { border:2px dashed #c9d1da; background:none; color:#9aa6b4; }
+    .mini .it.good .dot { background:var(--success); color:#fff; }
+    .mini .it.lead .dot { background:var(--primary-light); color:var(--primary-text); }
+    .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .flow .node { padding:12px 14px; border-radius:12px; background:white; border:1px solid var(--line); font-size:15px; font-weight:800; }
+    .flow .node small { display:block; margin-top:3px; color:var(--text-muted); font-size:12px; font-weight:700; }
+    .flow .node.gate { background:var(--primary-text); color:white; border-color:var(--primary-text); }
+    .flow .node.gate small { color:#ffe1d8; }
+    .flow .arrow { color:var(--text-muted); font-size:20px; font-weight:900; }
+    .scale { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:26px; }
+    .scale div { padding:22px 16px; border-radius:14px; background:var(--bg-dark-card); border:1px solid rgba(255,255,255,.12); text-align:center; }
+    .scale b { display:block; font-size:46px; color:var(--primary); }
+    .scale span { color:var(--text-light-muted); font-size:15px; }
+    .checklist { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    .checklist li { display:grid; grid-template-columns:40px 1fr; gap:12px; align-items:center; padding:12px 14px; background:white; border:1px solid var(--line); border-radius:12px; font-size:16px; }
+    .checklist li b { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--primary-text); color:white; font-size:15px; }
+    .checklist li:nth-child(even) b { background:#06718c; }
+    .note { margin-top:18px; color:var(--text-muted); font-size:15px; }
+    .dark .note { color:var(--text-light-muted); }
+    .unverified { display:inline-block; padding:2px 8px; border-radius:6px; background:#fff3cd; color:#7a5a00; font-size:12px; font-weight:900; letter-spacing:.04em; }
+    .fragment { opacity:.14; transform:translateY(8px); transition:.2s ease; }
+    .fragment.visible { opacity:1; transform:none; }
+    .notes { display:none !important; }
+    #progress { position:fixed; z-index:80; left:0; bottom:0; height:4px; width:0; background:var(--primary); transition:width .2s ease; }
+    #controls { position:fixed; z-index:90; right:18px; bottom:18px; display:flex; align-items:center; gap:8px; padding:7px; border-radius:13px; background:rgba(15,20,28,.88); backdrop-filter:blur(10px); transition:.2s ease; }
+    #controls.hidden { opacity:0; pointer-events:none; }
+    #controls button { min-width:34px; height:34px; border:0; border-radius:8px; background:#283142; color:white; cursor:pointer; font-size:14px; font-weight:900; }
+    #controls button:hover { background:var(--primary); }
+    #counter { min-width:66px; color:white; text-align:center; font-size:12px; font-weight:900; letter-spacing:.06em; }
+    #help { position:fixed; z-index:95; left:18px; bottom:18px; padding:9px 13px; border-radius:10px; background:rgba(15,20,28,.84); color:white; font-size:12px; letter-spacing:.04em; }
+    body.grid-mode { overflow:auto; background:#111722; }
+    body.grid-mode .deck { height:auto; padding:28px; display:block; }
+    body.grid-mode .slide-container { width:auto; height:auto; transform:none !important; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; background:transparent; box-shadow:none; }
+    body.grid-mode .slide { position:relative; display:block; width:100%; height:auto; aspect-ratio:16/9; padding:18px; cursor:pointer; }
+    body.grid-mode .slide > *:not(.eyebrow):not(h1):not(h2):not(div:first-child) { display:none; }
+    body.grid-mode .slide h1,body.grid-mode .slide h2 { font-size:20px; }
+    body.grid-mode #controls,body.grid-mode #progress,body.grid-mode #help { display:none; }
+    #admin { position:fixed; z-index:100; inset:0; display:none; background:rgba(4,7,11,.76); backdrop-filter:blur(12px); }
+    #admin.open { display:grid; place-items:center; }
+    .admin-card { width:min(720px,90vw); padding:30px; border-radius:20px; background:white; box-shadow:var(--shadow); }
+    .admin-row { display:flex; flex-wrap:wrap; gap:10px; margin:15px 0 24px; }
+    .admin-row button { padding:10px 14px; border:1px solid var(--line); border-radius:9px; background:var(--bg-light); cursor:pointer; font-weight:800; }
+    .shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; color:var(--text-muted); font-size:14px; }
+    .shortcuts b { color:var(--text-dark); }
+    @media (max-width:700px) { #help { display:none; } }
+    @media print {
+      @page { size:13.333in 7.5in; margin:0; }
+      html,body { width:auto; height:auto; overflow:visible; background:white; }
+      .deck { display:block; }
+      .slide-container { width:auto; height:auto; transform:none !important; box-shadow:none; }
+      .slide { position:relative; display:block !important; width:13.333in; height:7.5in; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .fragment { opacity:1 !important; transform:none !important; }
+      #controls,#progress,#help,#admin { display:none !important; }
+    }
+    /* Visual direction v2: graphite, Bahnschrift headings, quiet cards, act rail. */
+    :root {
+      --bg-dark:#1c2127; --bg-dark-card:#262c34; --bg-light:#f3f5f7; --text-dark:#14181d; --text-muted:#59636f;
+      --accent:#3d5a73; --success:#1f9d6b; --line:#dfe4e9;
+      --font:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+      --display:"Bahnschrift","Segoe UI",Arial,sans-serif;
+      --mono:"Cascadia Mono",Consolas,monospace;
+    }
+    h1, h2, h3, .eyebrow, .brand-mark, .meta, table.t th, .card .tag, .step, .mini .it, .rail, #counter, .scale b { font-family:var(--display); }
+    h1 { font-weight:700; letter-spacing:-.02em; }
+    h2 { font-weight:600; letter-spacing:-.015em; }
+    h3 { font-weight:600; letter-spacing:0; }
+    .slide h1 .accent { color:inherit; }
+    .eyebrow { margin-bottom:8px; color:var(--text-muted); font-size:17px; font-weight:400; letter-spacing:0; text-transform:none; }
+    .dark .eyebrow { color:var(--text-light-muted); }
+    .brand-mark { font-size:15px; font-weight:400; letter-spacing:0; text-transform:none; }
+    .meta { font-weight:400; letter-spacing:0; }
+    .hero-orbit::before { border-color:rgba(255,255,255,.14); }
+    .panel { border-radius:10px; box-shadow:none; }
+    .card.hot, .card.cool, .card.ok { border-top:1px solid var(--line); }
+    .dark .card.hot, .dark .card.cool, .dark .card.ok { border-top-color:rgba(255,255,255,.1); }
+    .card.gate { border-top:4px solid var(--primary); }
+    .card .tag { align-self:flex-start; border-radius:6px; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }
+    .card.cool .ico { background:#e8edf2; color:var(--accent); }
+    .dark .card.cool .ico { background:rgba(255,255,255,.08); color:#c9d3de; }
+    .card.ok .ico { background:#e3f4ec; color:var(--success); }
+    table.t { border-radius:10px; }
+    table.t th { font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; }
+    pre.term { border-radius:10px; }
+    .checklist li { border-radius:10px; }
+    .checklist li:nth-child(even) b { background:var(--accent); }
+    .track::before { background:var(--line); }
+    .step .dot { box-shadow:none; }
+    .mini .it.good .dot { background:var(--success); }
+    #help { display:none; }
+    .rail { display:flex; align-items:center; gap:18px; margin:0 0 14px; }
+    .rail ol { display:flex; align-items:center; gap:3px; margin:0; padding:0; list-style:none; }
+    .rail li { display:flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border-radius:99px; color:#8a95a3; font-size:13px; white-space:nowrap; }
+    .rail li b { display:grid; place-items:center; width:20px; height:20px; border:1px solid #c5cdd6; border-radius:50%; font-size:11px; font-weight:600; }
+    .rail li svg { width:16px; height:16px; margin:0 2px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .rail li.done { color:var(--text-muted); }
+    .rail li.done b { background:#dde3e9; border-color:#dde3e9; }
+    .rail li.cur { background:var(--text-dark); color:#fff; }
+    .rail li.cur b { border-color:rgba(255,255,255,.5); }
+    .rail li.cur.g { background:var(--primary); }
+    .rail-meta { margin-left:auto; color:var(--text-muted); font-family:var(--font); font-size:15px; white-space:nowrap; }
+    .mascot { position:absolute; left:982px; top:548px; z-index:2; width:170px; height:auto; }
+    .hero-orbit::after { background:var(--bg-dark-card); box-shadow:0 0 0 2px var(--primary), 0 0 0 28px rgba(250,88,45,.15); }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-signpost" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 5h11l3 3-3 3H5z"/><path d="M8 21h8"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6M9 15h6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7 21h13"/><path d="M4 15l9-9a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-8 8H8z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9a6 6 0 0 1-6 6H6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a7 7 0 0 1 4 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></symbol></defs></svg>
+  <main class="deck">
+    <div class="slide-container" id="stage">
+
+      <section class="slide dark active" data-index="01" data-title-pl="Claude Code prowadzi pracę" data-title-en="Claude Code leads the work">
+        <div class="brand-mark"><i></i><span class="pl">Warsztat, dzień 1 z 2</span><span class="en">Workshop, day 1 of 2</span></div>
+        <div style="position:absolute;left:68px;top:170px;z-index:2">
+          <p class="eyebrow"><span class="pl">Analiza i projekt</span><span class="en">Analysis and design</span></p>
+          <h1><span class="pl">Claude Code prowadzi pracę:<br>od legacy do <span class="accent">zweryfikowanej</span> zmiany</span><span class="en">Claude Code leads the work:<br>from legacy to a <span class="accent">verified</span> change</span></h1>
+          <p class="lead"><span class="pl">Zaufanie budujemy przez weryfikowalność, nie przez wiarę w model.</span><span class="en">We build trust through verifiability, not through faith in the model.</span></p>
+        </div>
+        <div class="hero-orbit"></div>
+        <svg class="mascot" viewBox="0 0 15 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="#d97757"><rect x="2" y="0" width="11" height="6"/><rect x="0" y="2" width="2" height="2"/><rect x="13" y="2" width="2" height="2"/><rect x="3" y="6" width="1" height="3"/><rect x="5" y="6" width="1" height="3"/><rect x="9" y="6" width="1" height="3"/><rect x="11" y="6" width="1" height="3"/></g><g fill="#1c2127"><rect x="4" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/></g></svg>
+        <div class="meta">TTPSC, 18.12.2026</div>
+      </section>
+
+      <section class="slide white" data-index="02" data-title-pl="Agenda dnia 1" data-title-en="Day 1 agenda">
+        <p class="eyebrow"><span class="pl">18.12, 4 godziny</span><span class="en">18 Dec, 4 hours</span></p>
+        <h2><span class="pl">Agenda dnia 1</span><span class="en">Day 1 agenda</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Czas</span><span class="en">Time</span></th><th><span class="pl">Blok</span><span class="en">Block</span></th><th><span class="pl">Wynik</span><span class="en">Result</span></th></tr>
+          <tr><td>0:00–0:20</td><td><span class="pl">Start: cel, klonowanie repo i <code>act.cmd</code></span><span class="en">Start: goal, cloning the repo and <code>act.cmd</code></span></td><td><span class="pl">Działająca sesja</span><span class="en">A working session</span></td></tr>
+          <tr><td>0:20–0:35</td><td><span class="pl">Teoria: mapa flow, bramki, artefakty, modele, kontrakt promptu</span><span class="en">Theory: flow map, gates, artifacts, models, prompt contract</span></td><td><span class="pl">Wspólne słownictwo</span><span class="en">Shared vocabulary</span></td></tr>
+          <tr><td>0:35–0:55</td><td><span class="pl">Pokaz: „napisz funkcję” kontra „poprowadź” (DEMO-7)</span><span class="en">Demo: “write a function” versus “lead the work” (DEMO-7)</span></td><td><span class="pl">Motywacja</span><span class="en">Motivation</span></td></tr>
+          <tr><td>0:55–1:40</td><td><span class="pl"><b>Akt 1</b> – Archeologia</span><span class="en"><b>Act 1</b> – Archeology</span></td><td><code>knowledge/fwpe.md</code>, <code>GLOSSARY.md</code></td></tr>
+          <tr class="break"><td>1:40–1:50</td><td><span class="pl">Przerwa</span><span class="en">Break</span></td><td></td></tr>
+          <tr><td>1:50–2:25</td><td><span class="pl"><b>Akt 2</b> – ADR</span><span class="en"><b>Act 2</b> – ADR</span></td><td><code>docs/adr/0001-*.md</code></td></tr>
+          <tr><td>2:25–3:25</td><td><span class="pl"><b>Akt 3</b> – Spec i spec review, bramka 1</span><span class="en"><b>Act 3</b> – Spec and spec review, gate 1</span></td><td><code>spec.md</code>, <code>spec-review.md</code></td></tr>
+          <tr class="break"><td>3:25–3:30</td><td><span class="pl">Krótka przerwa</span><span class="en">Short break</span></td><td></td></tr>
+          <tr><td>3:30–3:45</td><td><span class="pl"><code>/retro</code> i omówienie; <code>/context</code>, <code>/usage</code>, <code>/clear</code></span><span class="en"><code>/retro</code> and debrief; <code>/context</code>, <code>/usage</code>, <code>/clear</code></span></td><td><span class="pl">Poprawki środowiska agenta</span><span class="en">Fixes to the agent setup</span></td></tr>
+          <tr><td>3:45–4:00</td><td><span class="pl">Podsumowanie i zadanie domowe</span><span class="en">Summary and homework</span></td><td><span class="pl">Zadanie na przerwę</span><span class="en">A task for the break</span></td></tr>
+        </table>
+      </section>
+
+      <section class="slide white" data-index="03" data-title-pl="Od napisz funkcję do poprowadź" data-title-en="From write a function to lead the work">
+        <h2><span class="pl">Od „napisz funkcję” do „poprowadź”</span><span class="en">From “write a function” to “lead the work”</span></h2>
+        <div class="grid2" style="height:440px">
+          <div class="panel card hot fragment" style="display:flex;flex-direction:column">
+            <span class="tag"><span class="pl">Dziś u wielu</span><span class="en">Common today</span></span>
+            <h3><span class="pl">„Claude, napisz funkcję X”</span><span class="en">“Claude, write function X”</span></h3>
+            <ul>
+              <li><span class="pl">Człowiek zna kontekst, Claude pisze kod.</span><span class="en">The person holds the context, Claude writes code.</span></li>
+              <li><span class="pl">Wynik szybki, ale nikt nie wie, co pominął.</span><span class="en">Fast result, but nobody knows what it skipped.</span></li>
+              <li><span class="pl">Zaufanie zależy od nastroju recenzenta.</span><span class="en">Trust depends on the reviewer's mood.</span></li>
+            </ul>
+            <div class="mini"><div class="it lead"><span class="dot"><svg><use href="#i-message"/></svg></span>Prompt</div><span class="ar">→</span><div class="it lead"><span class="dot"><svg><use href="#i-code"/></svg></span><span class="pl">Kod</span><span class="en">Code</span></div><span class="ar">→</span><div class="it bad"><span class="dot"><svg><use href="#i-question"/></svg></span><span class="pl">Co pominął?</span><span class="en">What was skipped?</span></div></div>
+          </div>
+          <div class="panel card ok fragment" style="display:flex;flex-direction:column">
+            <span class="tag"><span class="pl">Cel na dwa dni</span><span class="en">Goal for two days</span></span>
+            <h3><span class="pl">„Claude, poprowadź to od epica”</span><span class="en">“Claude, lead this from the epic”</span></h3>
+            <ul>
+              <li><span class="pl">Claude bada kod, pyta, planuje, testuje i raportuje.</span><span class="en">Claude studies the code, asks, plans, tests and reports.</span></li>
+              <li><span class="pl">Każdy krok zostawia artefakt na dysku.</span><span class="en">Every step leaves an artifact on disk.</span></li>
+              <li><span class="pl">Człowiek akceptuje lub odrzuca na podstawie dowodów.</span><span class="en">People accept or reject based on evidence.</span></li>
+            </ul>
+            <div class="mini"><div class="it lead"><span class="dot"><svg><use href="#i-flag"/></svg></span>Epic</div><span class="ar">→</span><div class="it lead"><span class="dot"><svg><use href="#i-search"/></svg></span><span class="pl">Kod</span><span class="en">Code</span></div><span class="ar">→</span><div class="it lead"><span class="dot"><svg><use href="#i-clipboard"/></svg></span>Spec</div><span class="ar">→</span><div class="it lead"><span class="dot"><svg><use href="#i-flask"/></svg></span><span class="pl">Testy</span><span class="en">Tests</span></div><span class="ar">→</span><div class="it good"><span class="dot"><svg><use href="#i-check"/></svg></span><span class="pl">Dowód</span><span class="en">Evidence</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="04" data-title-pl="Mapa flow" data-title-en="Flow map">
+        <h2><span class="pl">Mapa flow: od epica do decyzji „merge / nie”</span><span class="en">Flow map: from the epic to a “merge / no” decision</span></h2>
+        <div class="lane" style="margin-top:40px"><div class="lane-label"><h3><span class="pl">Dzień 1: rozumiemy</span><span class="en">Day 1: understand</span></h3><p><span class="pl">Nikt nie pisze kodu.</span><span class="en">Nobody writes code.</span></p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-flag"/></svg></span><span>Epic<small>EPIC-112</small></span></div><div class="step"><span class="dot"><svg><use href="#i-search"/></svg></span><span><span class="pl">Archeologia</span><span class="en">Archeology</span><small><span class="pl">akt 1</span><span class="en">act 1</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-signpost"/></svg></span><span>ADR<small><span class="pl">akt 2</span><span class="en">act 2</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-clipboard"/></svg></span><span>Spec + review<small><span class="pl">akt 3</span><span class="en">act 3</span></small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 1</span><span class="en">Gate 1</span><small><span class="pl">akceptacja spec</span><span class="en">spec accepted</span></small></span></div></div></div>
+        <div class="lane" style="margin-top:44px"><div class="lane-label"><h3><span class="pl">Dzień 2: wykonujemy</span><span class="en">Day 2: deliver</span></h3><p><span class="pl">Plany, test-first, walidacja, review.</span><span class="en">Plans, test-first, validation, review.</span></p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-list"/></svg></span><span>Story plan<small><span class="pl">akt 4</span><span class="en">act 4</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-flask"/></svg></span><span>Test plan<small><span class="pl">akt 5</span><span class="en">act 5</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-code"/></svg></span><span><span class="pl">Implementacja + walidacja</span><span class="en">Implementation + validation</span><small><span class="pl">akt 6</span><span class="en">act 6</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-eye"/></svg></span><span>Review<small><span class="pl">akt 7</span><span class="en">act 7</span></small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 2</span><span class="en">Gate 2</span><small><span class="pl">merge / nie</span><span class="en">merge / no</span></small></span></div></div></div>
+        <p class="note" style="margin-top:40px"><span class="pl">Bez PR-a: kończymy decyzją człowieka na podstawie raportu.</span><span class="en">No pull request: we end with a human decision based on the report.</span></p>
+      </section>
+
+      <section class="slide white" data-index="05" data-title-pl="Bramki zaufania" data-title-en="Trust gates">
+        <h2><span class="pl">Dwie bramki i zasada „pass tylko jeśli wykonane”</span><span class="en">Two gates and the “pass only if executed” rule</span></h2>
+        <div class="grid3" style="height:300px">
+          <div class="panel card hot gate"><span class="ico"><svg><use href="#i-shield"/></svg></span><span class="tag"><span class="pl">Bramka 1</span><span class="en">Gate 1</span></span><h3><span class="pl">Akceptacja spec</span><span class="en">Spec accepted</span></h3><p><span class="pl">Przed implementacją. Nie zostaje żaden <code>[NEEDS CLARIFICATION]</code>, uwagi z review są rozliczone.</span><span class="en">Before implementation. No <code>[NEEDS CLARIFICATION]</code> is left, review findings are settled.</span></p></div>
+          <div class="panel card hot gate"><span class="ico"><svg><use href="#i-eye"/></svg></span><span class="tag"><span class="pl">Bramka 2</span><span class="en">Gate 2</span></span><h3><span class="pl">Walidacja i review</span><span class="en">Validation and review</span></h3><p><span class="pl">Przed „merge”. Każdy punkt raportu walidacji ma dowód, uwagi recenzentów są rozliczone.</span><span class="en">Before “merge”. Every point of the validation report has evidence, the reviewers' findings are settled.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-terminal"/></svg></span><span class="tag">Pass</span><h3><span class="pl">Tylko jeśli wykonane</span><span class="en">Only if executed</span></h3><p><span class="pl">Komenda, kod wyjścia, dowód. Wszystko inne ląduje w sekcji <i>Not verified</i>.</span><span class="en">Command, exit code, evidence. Everything else goes under <i>Not verified</i>.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:22px"><span class="dim">| Command                     | Exit code |</span>
+<span class="ok">| ctest --preset dev          | 0         |</span>
+<span class="bad">| ctest --preset msvc         | not run   |  -> Not verified: MSVC build</span></pre>
+      </section>
+
+      <section class="slide white" data-index="06" data-title-pl="Artefakt zamiast historii czatu" data-title-en="Artifact instead of chat history">
+        <h2><span class="pl">Artefakt zamiast historii czatu</span><span class="en">An artifact instead of chat history</span></h2>
+        <div class="grid3">
+          <div class="panel card hot fragment"><span class="ico"><svg><use href="#i-file"/></svg></span><h3><span class="pl">Każdy akt kończy się plikiem</span><span class="en">Every act ends with a file</span></h3><p><span class="pl">Notatka, ADR, spec, plany, raport. Plik przeżyje <code>/clear</code>, rozmowa nie.</span><span class="en">Note, ADR, spec, plans, report. A file survives <code>/clear</code>, a chat does not.</span></p></div>
+          <div class="panel card cool fragment"><span class="ico"><svg><use href="#i-refresh"/></svg></span><h3><span class="pl">Kolejny akt w świeżej sesji</span><span class="en">The next act in a fresh session</span></h3><p><span class="pl">Czyta artefakt, nie 200 wiadomości. Mniej tokenów, mniej szumu, mniej starych założeń.</span><span class="en">It reads the artifact, not 200 messages. Fewer tokens, less noise, fewer stale assumptions.</span></p></div>
+          <div class="panel card ok fragment"><span class="ico"><svg><use href="#i-link"/></svg></span><h3><span class="pl">Linkuj, nie kopiuj</span><span class="en">Link, don't copy</span></h3><p><span class="pl">Spec linkuje do ADR i notatki zamiast je powtarzać. Jedno źródło prawdy na fakt.</span><span class="en">The spec links to the ADR and the note instead of repeating them. One source of truth per fact.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:26px">knowledge/fwpe.md      GLOSSARY.md      docs/adr/0001-*.md
+work/EPIC-112/spec.md  spec-review.md   story-plan.md   test-plan.md
+work/EPIC-112/validation.md             review.md</pre>
+      </section>
+
+      <section class="slide white" data-index="07" data-title-pl="Routing modeli" data-title-en="Model routing">
+        <h2><span class="pl">Routing modeli</span><span class="en">Model routing</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Praca</span><span class="en">Work</span></th><th><span class="pl">Model</span><span class="en">Model</span></th><th><span class="pl">Dlaczego</span><span class="en">Why</span></th></tr>
+          <tr><td><span class="pl">Archeologia, ADR, spec, spec review, review diffu</span><span class="en">Archeology, ADR, spec, spec review, diff review</span></td><td>Opus</td><td><span class="pl">Rozumowanie, kompromisy, szukanie luk</span><span class="en">Reasoning, trade-offs, finding gaps</span></td></tr>
+          <tr><td><span class="pl">Story plan, test plan, implementacja, walidacja</span><span class="en">Story plan, test plan, implementation, validation</span></td><td>Sonnet</td><td><span class="pl">Praca według gotowego artefaktu</span><span class="en">Work from a finished artifact</span></td></tr>
+          <tr><td><span class="pl">Przeszukiwanie kodu, streszczanie logów</span><span class="en">Code search, log summaries</span></td><td><span class="pl">Haiku (subagent)</span><span class="en">Haiku (subagent)</span></td><td><span class="pl">Dużo tokenów, proste zadanie</span><span class="en">Many tokens, simple task</span></td></tr>
+        </table>
+        <div class="grid2" style="margin-top:24px">
+          <div class="panel card"><span class="ico"><svg><use href="#i-gear"/></svg></span><h3><span class="pl">Gdzie to jest ustawione</span><span class="en">Where it is set</span></h3><p><code>model: opus</code> <span class="pl">w skillach aktów,</span><span class="en">in the act skills,</span> <code>model: haiku</code> <span class="pl">w agencie</span><span class="en">in the agent</span> <code>code-scout</code>.</p></div>
+          <div class="panel card"><span class="ico"><svg><use href="#i-gauge"/></svg></span><h3><span class="pl">Jak mierzyć</span><span class="en">How to measure</span></h3><p><code>/usage</code> <span class="pl">po akcie. Ceny katalogowe; oszczędności liczycie na własnych zadaniach.</span><span class="en">after an act. List prices; you measure savings on your own tasks.</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="08" data-title-pl="Kontrakt promptu" data-title-en="Prompt contract">
+        <h2><span class="pl">Kontrakt promptu: cztery części</span><span class="en">The prompt contract: four parts</span></h2>
+        <div class="grid4">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-target"/></svg></span><span class="tag">Goal</span><p><span class="pl">Wynik do sprawdzenia, nie czynność. „Funkcja zwraca format z epica dla trzech przykładów”.</span><span class="en">A checkable result, not an activity. “The function returns the epic's format for the three examples”.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-layers"/></svg></span><span class="tag">Context</span><p><span class="pl">Epic, notatka, pliki. Linki do artefaktów zamiast opowieści.</span><span class="en">Epic, note, files. Links to artifacts instead of a story.</span></p></div>
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-ban"/></svg></span><span class="tag">Boundaries</span><p><span class="pl">Co wolno zmienić, czego nie. Limit prób, warunek stopu.</span><span class="en">What may change and what may not. A retry limit, a stop condition.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-check"/></svg></span><span class="tag">Evidence</span><p><span class="pl">Jak udowodnić wynik: komenda, test, kod wyjścia, <i>Not verified</i>.</span><span class="en">How to prove the result: command, test, exit code, <i>Not verified</i>.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:24px">Goal:       rule_addresses() returns the DEMO-7 format for every example in the epic.
+Context:    epics/DEMO-7-address-inventory.md, src/inventory.h. Find every place that changes a rule after policy_load().
+Boundaries: change only src/inventory.cpp and tests/. No new dependencies. Stop after 3 failed builds.
+Evidence:   a tinytest case per example, before and after evaluate_packet(); ctest exit code; what you did not run.</pre>
+      </section>
+
+      <section class="slide dark" data-index="09" data-title-pl="Pokaz DEMO-7" data-title-en="DEMO-7 demo">
+        <p class="eyebrow"><span class="pl">Pokaz na żywo, 20 minut</span><span class="en">Live demo, 20 minutes</span></p>
+        <h2><span class="pl">Ten sam epic, dwa podejścia</span><span class="en">One epic, two approaches</span></h2>
+        <div class="grid2">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-code"/></svg></span><span class="tag"><span class="pl">Podejście 1</span><span class="en">Approach 1</span></span><pre class="term">Write the function rule_addresses in
+src/inventory.cpp as described in
+epics/DEMO-7-address-inventory.md.</pre><p style="margin-top:12px"><span class="pl">Szybko, kompiluje się. Czy działa?</span><span class="en">Fast, it compiles. Does it work?</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-list"/></svg></span><span class="tag"><span class="pl">Podejście 2</span><span class="en">Approach 2</span></span><pre class="term">Lead DEMO-7: find every place that changes
+a rule after loading, ask what is unclear,
+plan, write the tests first, then implement.
+Report commands and exit codes.</pre><p style="margin-top:12px"><span class="pl">Wolniej. Kontrakt z poprzedniego slajdu.</span><span class="en">Slower. The contract from the previous slide.</span></p></div>
+        </div>
+        <div class="grid3" style="margin-top:22px">
+          <div class="panel card"><p><span class="pl">Co sprawdziło każde podejście, zanim powiedziało „gotowe”?</span><span class="en">What did each approach check before saying “done”?</span></p></div>
+          <div class="panel card"><p><span class="pl">Skąd pierwsze podejście miało wiedzieć o niejawnym kontrakcie?</span><span class="en">How could the first approach know about the implicit contract?</span></p></div>
+          <div class="panel card"><p><span class="pl">Któremu wynikowi dałbyś merge bez czytania kodu?</span><span class="en">Which result would you merge without reading the code?</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="10" data-title-pl="Repo i act.cmd" data-title-en="Repo and act.cmd">
+        <p class="eyebrow"><span class="pl">Jedno repo, jeden .claude/</span><span class="en">One repo, one .claude/</span></p>
+        <h2><span class="pl">Tu jest <code>.claude</code>, tu odpalasz <code>claude</code></span><span class="en">Here is <code>.claude</code>, here you start <code>claude</code></span></h2>
+        <div class="grid2">
+          <pre class="term">exercise-repo/              <span class="dim">&lt;- start claude HERE</span>
+  CLAUDE.md
+  .claude/skills/      <span class="dim">act-1 ... act-7, write-*, retro</span>
+  .claude/agents/      <span class="dim">code-scout, reviewer</span>
+  .claude/rules/       <span class="dim">cpp-src.md (paths: src/**, tests/**)</span>
+  src/  tests/  docs/  epics/  incidents/  samples/
+  knowledge/  work/EPIC-112/
+  act.cmd  build.cmd  CMakePresets.json</pre>
+          <div>
+            <pre class="term">act.cmd 1           <span class="dim">fresh session with /act-1</span>
+act.cmd 3 backup    <span class="dim">reference state after act 3</span>
+cmake --preset dev &amp;&amp; ctest --preset dev</pre>
+            <div class="panel card" style="margin-top:16px"><h3><span class="pl">Jeśli skill nie ruszy sam</span><span class="en">If the skill does not start by itself</span></h3><p><span class="pl">Wpisz <code>/act-1</code> w sesji. <code>act.cmd</code> startuje skill komendą <code>claude "/act-1"</code>, to działa.</span><span class="en">Type <code>/act-1</code> in the session. <code>act.cmd</code> starts the skill with <code>claude "/act-1"</code>, and that works.</span></p></div>
+            <div class="panel card" style="margin-top:12px"><h3><span class="pl">Reguła gry</span><span class="en">House rule</span></h3><p><span class="pl">W aktach 1–5 i 7 <code>act.cmd</code> blokuje edycję <code>src/</code> i <code>tests/</code> przez <code>--disallowedTools</code>.</span><span class="en">In acts 1–5 and 7 <code>act.cmd</code> blocks edits to <code>src/</code> and <code>tests/</code> with <code>--disallowedTools</code>.</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="11" data-title-pl="Akt 1 Archeologia" data-title-en="Act 1 Archeology">
+        <div class="rail"><ol><li class="cur"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class=""><b>2</b>ADR</li><li class=""><b>3</b>Spec</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class=""><b>4</b>Story plan</li><li class=""><b>5</b>Test plan</li><li class=""><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">45 minut, Opus</span><span class="en">45 minutes, Opus</span></span></div>
+        <h2><span class="pl">Archeologia: jak ten moduł naprawdę działa?</span><span class="en">Archeology: how does this module really work?</span></h2>
+        <div class="grid3">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-code"/></svg></span><h3><span class="pl">Najpierw kod</span><span class="en">Code first</span></h3><p><span class="pl">Mapa modułu z kodu. Szerokie przeszukiwanie robi <code>code-scout</code> na Haiku i oddaje tylko <code>file:line</code>.</span><span class="en">Map the module from the code. Wide searches go to <code>code-scout</code> on Haiku, which returns only <code>file:line</code>.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-book"/></svg></span><h3><span class="pl">Potem <code>docs/</code></span><span class="en">Then <code>docs/</code></span></h3><p><span class="pl">Eksport z Confluence z 2014. Każde twierdzenie ważne dla epica sprawdzone z kodem; rozbieżność z dowodem.</span><span class="en">A Confluence export from 2014. Every claim that matters for the epic is checked against the code; each discrepancy has evidence.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-terminal"/></svg></span><h3><span class="pl">Na koniec uruchomienie</span><span class="en">Then run it</span></h3><p><span class="pl">Co najmniej dwa ustalenia potwierdzone wykonaniem: <code>fwpe eval --explain</code> na <code>samples/</code>.</span><span class="en">At least two findings confirmed by execution: <code>fwpe eval --explain</code> on <code>samples/</code>.</span></p></div>
+        </div>
+        <div class="grid2" style="margin-top:22px">
+          <div class="panel card"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="tag"><span class="pl">Wynik</span><span class="en">Output</span></span><p><code>knowledge/fwpe.md</code> <span class="pl">(koncept OKF z diagramem mermaid),</span><span class="en">(OKF concept with a mermaid diagram),</span> <code>GLOSSARY.md</code>, <span class="pl">wpis w</span><span class="en">an entry in</span> <code>knowledge/index.md</code></p></div>
+          <div class="panel card"><span class="ico"><svg><use href="#i-user"/></svg></span><span class="tag"><span class="pl">Twoja rola</span><span class="en">Your role</span></span><p><span class="pl">Sprawdź trzy twierdzenia notatki w kodzie. Dopiero wtedy ustaw <code>verified: true</code>.</span><span class="en">Check three claims of the note in the code. Only then set <code>verified: true</code>.</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="12" data-title-pl="OKF i pola zaufania" data-title-en="OKF and trust fields">
+        <p class="eyebrow"><span class="pl">Notatka wiedzy w formacie OKF</span><span class="en">A knowledge note in the OKF format</span></p>
+        <h2><span class="pl">Pola zaufania niosą oś szkolenia</span><span class="en">Trust fields carry the axis of the workshop</span></h2>
+        <div class="grid2">
+          <pre class="term">---
+type: concept
+title: fwpe rule evaluation
+description: How fwpe turns a policy into decisions
+generated: true
+sources:
+  - src/rule_table.cpp:80
+  - "fwpe eval --explain samples/packets.txt"
+verified: false
+verified_by:
+status: draft
+stale_after: EPIC-112 merge
+---</pre>
+          <table class="t">
+            <tr><th><span class="pl">Pole</span><span class="en">Field</span></th><th><span class="pl">Kto ustawia</span><span class="en">Who sets it</span></th></tr>
+            <tr><td><code>type</code></td><td><span class="pl">Jedyne wymagane pole OKF</span><span class="en">The only required OKF field</span></td></tr>
+            <tr><td><code>generated</code></td><td><span class="pl">Claude: „to napisał model”</span><span class="en">Claude: “a model wrote this”</span></td></tr>
+            <tr><td><code>sources</code></td><td><span class="pl">Claude: skąd wie każdą rzecz</span><span class="en">Claude: where each fact comes from</span></td></tr>
+            <tr><td><code>verified</code></td><td><span class="pl">Tylko człowiek, po sprawdzeniu</span><span class="en">Only a person, after checking</span></td></tr>
+            <tr><td><code>status</code></td><td><span class="pl">draft, reviewed, outdated</span><span class="en">draft, reviewed, outdated</span></td></tr>
+            <tr><td><code>stale_after</code></td><td><span class="pl">Kiedy notatka przestaje być prawdą</span><span class="en">When the note stops being true</span></td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="13" data-title-pl="Akt 2 ADR" data-title-en="Act 2 ADR">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="cur"><b>2</b>ADR</li><li class=""><b>3</b>Spec</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class=""><b>4</b>Story plan</li><li class=""><b>5</b>Test plan</li><li class=""><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">35 minut, Opus</span><span class="en">35 minutes, Opus</span></span></div>
+        <h2><span class="pl">ADR: tylko gdy decyzja jest tego warta</span><span class="en">ADR: only when the decision deserves it</span></h2>
+        <ol class="checklist">
+          <li><b>1</b><span><span class="pl">Decyzję trudno odwrócić.</span><span class="en">The decision is hard to reverse.</span></span></li>
+          <li><b>2</b><span><span class="pl">Bez kontekstu jest zaskakująca.</span><span class="en">It is surprising without context.</span></span></li>
+          <li><b>3</b><span><span class="pl">Wynika z realnego kompromisu między opcjami.</span><span class="en">It comes from a real trade-off between options.</span></span></li>
+        </ol>
+        <div class="grid3" style="margin-top:22px">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-signpost"/></svg></span><h3><span class="pl">Decyzje EPIC-112</span><span class="en">EPIC-112 decisions</span></h3><p><span class="pl">Podmiana polityki w trakcie oceny, stabilne ID reguły, cache po przeładowaniu, błąd w połowie ładowania.</span><span class="en">Swapping the policy during evaluation, a stable rule ID, the cache after a reload, a failure halfway through a load.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-branch"/></svg></span><h3><span class="pl">Co najmniej dwie opcje</span><span class="en">At least two options</span></h3><p><span class="pl">Z konsekwencjami w obie strony. Żadnej opcji wymyślonej po to, żeby przegrała.</span><span class="en">With consequences both ways. No option invented to lose.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-alert"/></svg></span><h3><span class="pl">Ryzyka: security</span><span class="en">Risks: security</span></h3><p><span class="pl">Stare decyzje, polityka w połowie, linia audytu ze złą regułą.</span><span class="en">Stale decisions, a half-loaded policy, an audit line that cites the wrong rule.</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="14" data-title-pl="Akt 3 Spec i spec review" data-title-en="Act 3 Spec and spec review">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="cur"><b>3</b>Spec</li><li class="g cur"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class=""><b>4</b>Story plan</li><li class=""><b>5</b>Test plan</li><li class=""><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">60 minut, Opus</span><span class="en">60 minutes, Opus</span></span></div>
+        <h2><span class="pl">Spec, potem drugi Claude ją atakuje</span><span class="en">A spec, then a second Claude attacks it</span></h2>
+        <div class="grid2">
+          <div>
+            <div class="panel card hot"><span class="ico"><svg><use href="#i-clipboard"/></svg></span><h3><span class="pl">Spec</span><span class="en">Spec</span></h3><p><span class="pl">Problem, zakres, interfejs z epica, story S1–S3, kryteria „Given, when, then”. Luki jako <code>[NEEDS CLARIFICATION: pytanie]</code>, nie zgadywanie (wzór: GitHub spec-kit).</span><span class="en">Problem, scope, the interface from the epic, stories S1–S3, “Given, when, then” criteria. Gaps as <code>[NEEDS CLARIFICATION: question]</code>, not guesses (pattern: GitHub spec-kit).</span></p></div>
+            <div class="panel card ok gate" style="margin-top:14px"><h3><span class="pl">Bramka 1</span><span class="en">Gate 1</span></h3><p><span class="pl">Akceptujesz, gdy nie zostaje żadne <code>[NEEDS CLARIFICATION]</code>. „Brak istotnych uwag” to dozwolony wynik review.</span><span class="en">You accept when no <code>[NEEDS CLARIFICATION]</code> is left. “No significant findings” is an allowed review result.</span></p></div>
+          </div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-search"/></svg></span><h3><span class="pl">Spec review w 8 punktach (świeży kontekst)</span><span class="en">8-point spec review (fresh context)</span></h3>
+            <ul>
+              <li><span class="pl">Pokrycie epica</span><span class="en">Epic coverage</span></li>
+              <li><span class="pl">Testowalność kryteriów</span><span class="en">Testable criteria</span></li>
+              <li><span class="pl">Interfejs zgodny z epicem</span><span class="en">Interface matches the epic</span></li>
+              <li><span class="pl">Twierdzenia o kodzie z <code>file:line</code></span><span class="en">Code claims with <code>file:line</code></span></li>
+              <li><span class="pl">Współbieżność</span><span class="en">Concurrency</span></li>
+              <li><span class="pl">Ścieżki błędów</span><span class="en">Failure paths</span></li>
+              <li><span class="pl">Nic wyłącznie na podstawie <code>docs/</code></span><span class="en">Nothing from <code>docs/</code> alone</span></li>
+              <li><span class="pl">Zakres: nic ponad, nic mniej</span><span class="en">Scope: nothing more, nothing less</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="15" data-title-pl="Retro" data-title-en="Retro">
+        <p class="eyebrow"><span class="pl">Skill tylko na żądanie</span><span class="en">An on-demand skill</span></p>
+        <h2><span class="pl"><code>/retro</code>: gdzie Claude się mylił i co zmienić</span><span class="en"><code>/retro</code>: where Claude was wrong and what to change</span></h2>
+        <div class="grid4">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-pencil"/></svg></span><h3><span class="pl">Poprawki</span><span class="en">Corrections</span></h3><p><span class="pl">Gdzie człowiek musiał poprawić Claude? Cytat.</span><span class="en">Where did a person have to correct Claude? A quote.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-repeat"/></svg></span><h3><span class="pl">Powtórzenia</span><span class="en">Repeats</span></h3><p><span class="pl">Co trzeba było tłumaczyć więcej niż raz?</span><span class="en">What had to be explained more than once?</span></p></div>
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-file"/></svg></span><h3><span class="pl">Brakujący artefakt</span><span class="en">Missing artifact</span></h3><p><span class="pl">Co na dysku oszczędziłoby czas?</span><span class="en">What on disk would have saved time?</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-list"/></svg></span><h3><span class="pl">Maks. 3 propozycje</span><span class="en">At most 3 proposals</span></h3><p><span class="pl">Test, reguła w <code>CLAUDE.md</code> lub <code>.claude/rules/</code>, sprawdzenie w <code>review-diff</code>. Bez hooków.</span><span class="en">A test, a rule in <code>CLAUDE.md</code> or <code>.claude/rules/</code>, a check in <code>review-diff</code>. No hooks.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:24px">---
+name: retro
+description: Short retrospective of the current session ...
+disable-model-invocation: true      <span class="dim"># only when you type /retro</span>
+---</pre>
+        <p class="note"><span class="pl">Na podstawie skilla <code>retro</code> Matta Pococka (github.com/mattpocock/skills), skrócone. Każdy wprowadza poprawki u siebie przed dniem 2.</span><span class="en">Based on Matt Pocock's <code>retro</code> skill (github.com/mattpocock/skills), shortened. Everyone applies the fixes in their own repo before day 2.</span></p>
+      </section>
+
+      <section class="slide white" data-index="16" data-title-pl="Kontekst między aktami" data-title-en="Context between acts">
+        <p class="eyebrow"><span class="pl">Między aktami</span><span class="en">Between acts</span></p>
+        <h2><span class="pl">Zobacz kontekst, policz koszt, zacznij od czysta</span><span class="en">See the context, count the cost, start clean</span></h2>
+        <div class="grid3">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-layers"/></svg></span><span class="tag">/context</span><h3><span class="pl">Co zajmuje okno</span><span class="en">What fills the window</span></h3><p><span class="pl">Pliki pamięci, skille, narzędzia, historia. <code>/context all</code> pokazuje więcej szczegółów.</span><span class="en">Memory files, skills, tools, history. <code>/context all</code> shows more detail.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-coins"/></svg></span><span class="tag">/usage</span><h3><span class="pl">Ile to kosztowało</span><span class="en">What it cost</span></h3><p><span class="pl"><code>/cost</code> to alias. Rozbicie na skille i subagentów tylko na części planów.</span><span class="en"><code>/cost</code> is an alias. The split by skill and subagent exists only on some plans.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-eraser"/></svg></span><span class="tag">/clear</span><h3><span class="pl">Czysty start</span><span class="en">A clean start</span></h3><p><span class="pl">Czyści rozmowę. <code>/clear &lt;nazwa&gt;</code> nadaje poprzedniej rozmowie etykietę w <code>/resume</code>.</span><span class="en">Clears the conversation. <code>/clear &lt;name&gt;</code> labels the previous conversation in <code>/resume</code>.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:24px"><span class="dim"># end of act 2</span>
+/usage                          <span class="dim"># note the number</span>
+/clear adr-done                 <span class="dim"># artifact is on disk, chat can go</span>
+/act-3                          <span class="dim"># act 3 reads docs/adr/0001-*.md, not the chat</span></pre>
+      </section>
+
+      <section class="slide dark" data-index="17" data-title-pl="Podsumowanie i zadanie domowe" data-title-en="Summary and homework">
+        <p class="eyebrow"><span class="pl">Do zobaczenia 21.12</span><span class="en">See you on 21 Dec</span></p>
+        <h2><span class="pl">Podsumowanie dnia 1 i zadanie domowe</span><span class="en">Day 1 summary and homework</span></h2>
+        <div class="grid2">
+          <div class="panel card"><span class="ico"><svg><use href="#i-check"/></svg></span><h3><span class="pl">Mamy</span><span class="en">We have</span></h3><ul><li><span class="pl">Notatkę OKF i glosariusz z dowodami</span><span class="en">An OKF note and a glossary with evidence</span></li><li><span class="pl">ADR z opcjami i ryzykami</span><span class="en">An ADR with options and risks</span></li><li><span class="pl">Spec po review i bramce 1</span><span class="en">A reviewed spec past gate 1</span></li><li><span class="pl">Poprawki z <code>/retro</code></span><span class="en">Fixes from <code>/retro</code></span></li></ul></div>
+          <div class="panel card"><span class="ico"><svg><use href="#i-pencil"/></svg></span><h3><span class="pl">Zadanie (dobrowolne, ok. 30 min)</span><span class="en">Homework (optional, about 30 min)</span></h3><p><span class="pl">Odpal archeologię (akt 1) na swoim prawdziwym module, u siebie. Nie pokazujesz kodu. Na dzień 2 przynieś: co Claude znalazł, gdzie się mylił, czy mu zaufałeś.</span><span class="en">Run archeology (act 1) on your own real module, on your machine. You do not show the code. Bring to day 2: what Claude found, where it was wrong, whether you trusted it.</span></p></div>
+        </div>
+        <p class="note"><span class="pl">Kto nie zamknął bramki 1, zacznie dzień 2 od <code>act.cmd 3 backup</code>.</span><span class="en">If you did not close gate 1, start day 2 with <code>act.cmd 3 backup</code>.</span></p>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="progress"></div>
+  <div id="help"><span class="pl">←/→ slajdy · L język · G siatka · T motyw · F pełny ekran · H panel · Alt+A admin</span><span class="en">←/→ slides · L language · G grid · T theme · F full screen · H controls · Alt+A admin</span></div>
+  <nav id="controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">‹</button><span id="counter">01 / 18</span><button id="next" aria-label="Next slide">›</button><button id="lang" aria-label="Switch language">PL/EN</button></nav>
+
+  <div id="admin" aria-hidden="true">
+    <section class="admin-card">
+      <p class="eyebrow">Admin</p><h3><span class="pl">Wygląd i eksport</span><span class="en">Display and export</span></h3>
+      <div class="admin-row"><button data-theme-choice="paloalto">Palo Alto</button><button data-theme-choice="ocean">Ocean</button><button data-theme-choice="forest">Forest</button><button data-theme-choice="mono">Mono</button><button id="printDeck">Print / PDF</button><button id="closeAdmin"><span class="pl">Zamknij</span><span class="en">Close</span></button></div>
+      <div class="shortcuts"><span><b>← / →</b> <span class="pl">nawigacja</span><span class="en">navigate</span></span><span><b>Space</b> <span class="pl">kolejny element</span><span class="en">reveal fragment</span></span><span><b>L</b> <span class="pl">język PL/EN</span><span class="en">language PL/EN</span></span><span><b>G</b> <span class="pl">siatka</span><span class="en">grid view</span></span><span><b>F</b> <span class="pl">pełny ekran</span><span class="en">full screen</span></span><span><b>H</b> <span class="pl">ukryj panel</span><span class="en">hide controls</span></span><span><b>T</b> <span class="pl">motyw</span><span class="en">theme</span></span><span><b>Home / End</b> <span class="pl">pierwszy / ostatni</span><span class="en">first / last</span></span></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const stage = document.getElementById('stage');
+      const progress = document.getElementById('progress');
+      const counter = document.getElementById('counter');
+      const controls = document.getElementById('controls');
+      const admin = document.getElementById('admin');
+      const themes = ['paloalto','ocean','forest','mono'];
+      const LANG_KEY = 'fwpe-workshop-lang';
+      let index = 0;
+
+      function lang() { return document.documentElement.lang === 'en' ? 'en' : 'pl'; }
+      function setLang(value) {
+        document.documentElement.lang = value;
+        try { localStorage.setItem(LANG_KEY, value); } catch (e) {}
+        updateTitle();
+      }
+      function updateTitle() {
+        const s = slides[index];
+        const t = s.dataset['title' + (lang() === 'en' ? 'En' : 'Pl')] || '';
+        document.title = `${t} · ${lang() === 'en' ? 'Day' : 'Dzień'} 1`;
+      }
+      function fit() {
+        if (document.body.classList.contains('grid-mode')) return;
+        stage.style.transform = `scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`;
+      }
+      function fragments(slide = slides[index]) { return [...slide.querySelectorAll('.fragment')]; }
+      function show(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+        fragments().forEach(item => item.classList.remove('visible'));
+        counter.textContent = `${String(index + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        updateTitle();
+        history.replaceState(null, '', `#${index + 1}`);
+      }
+      function forward() {
+        const hidden = fragments().find(item => !item.classList.contains('visible'));
+        if (hidden) hidden.classList.add('visible'); else show(index + 1);
+      }
+      function back() {
+        const visible = fragments().filter(item => item.classList.contains('visible'));
+        if (visible.length) visible.at(-1).classList.remove('visible'); else show(index - 1);
+      }
+      function toggleGrid(force) {
+        const on = typeof force === 'boolean' ? force : !document.body.classList.contains('grid-mode');
+        document.body.classList.toggle('grid-mode', on);
+        stage.style.transform = '';
+        if (!on) fit();
+      }
+      function toggleAdmin(force) {
+        const open = typeof force === 'boolean' ? force : !admin.classList.contains('open');
+        admin.classList.toggle('open', open); admin.setAttribute('aria-hidden', String(!open));
+      }
+      document.getElementById('prev').addEventListener('click', back);
+      document.getElementById('next').addEventListener('click', forward);
+      document.getElementById('lang').addEventListener('click', () => setLang(lang() === 'pl' ? 'en' : 'pl'));
+      document.getElementById('closeAdmin').addEventListener('click', () => toggleAdmin(false));
+      document.getElementById('printDeck').addEventListener('click', () => window.print());
+      document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.themeChoice; }));
+      slides.forEach((slide, i) => slide.addEventListener('click', () => { if (document.body.classList.contains('grid-mode')) { toggleGrid(false); show(i); } }));
+      addEventListener('resize', fit);
+      addEventListener('keydown', event => {
+        if (event.altKey && event.key.toLowerCase() === 'a') { event.preventDefault(); toggleAdmin(); return; }
+        if (admin.classList.contains('open') && event.key === 'Escape') { toggleAdmin(false); return; }
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const k = event.key.toLowerCase();
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') { event.preventDefault(); forward(); }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); back(); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+        if (k === 'l') setLang(lang() === 'pl' ? 'en' : 'pl');
+        if (k === 'g') toggleGrid();
+        if (event.key === 'Escape' && document.body.classList.contains('grid-mode')) toggleGrid(false);
+        if (k === 'h') controls.classList.toggle('hidden');
+        if (k === 't') { const c = document.documentElement.dataset.theme; document.documentElement.dataset.theme = themes[(themes.indexOf(c) + 1) % themes.length]; }
+        if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      });
+      let saved = null;
+      try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+      document.documentElement.lang = saved === 'en' ? 'en' : 'pl';
+      index = Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1) || 1) - 1));
+      fit(); show(index);
+    })();
+  </script>
+</body>
+</html>
