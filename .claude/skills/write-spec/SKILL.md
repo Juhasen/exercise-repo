@@ -1,6 +1,7 @@
 ---
 name: write-spec
 description: Write a feature spec with stories and observable acceptance criteria. Use when an epic or ADR has to become something people can accept or reject.
+user-invocable: false
 ---
 
 # Write a spec

@@ -20,9 +20,9 @@ Links: <spec>, <ADR>
 - Must not break: <behaviour> (<file:line>)
 
 ## Files
-<Every file act 6 may create or edit, one per line, including `CMakeLists.txt` when a new test is registered. Nothing else may change.>
+<Every file the implementation stage may create or edit, one per line, including `CMakeLists.txt` when a new test is registered. Nothing else may change.>
 
 ## Risks
 ```
 
-Rules: keep the story ids of the spec (S1, S2, ...), because act 6 and the hidden tests refer to them; split a story as S2a, S2b and call a preparation step S0. Cite `file:line` for every existing function; one story fits one review; the file list is complete.
+Rules: keep the story ids of the spec (S1, S2, ...), because the implementation stage and the test plan refer to them; split a story as S2a, S2b and call a preparation step S0. Cite `file:line` for every existing function; one story fits one review; the file list is complete.

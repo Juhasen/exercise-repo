@@ -106,7 +106,7 @@ flowchart TD
 - `eval` output uses the same label (main.cpp:195); `--explain` adds `(line N)` without the file (main.cpp:202).
 - Stats counters are indexed by table index (matcher.cpp:138, 172, globals.h:31-32); the CSV writes index, line and name (stats.cpp:138-141, from code-scout summary, not read by me).
 - `name=` is free text with no uniqueness check at load; `lint` reports reuse (rule_table.cpp:263-270).
-- `policy_diff` pairs rules by name, otherwise by rank within the same prio (policy_diff.cpp:82-111, from code-scout summary). It loads both policies through `policy_load`, so it overwrites the global table (policy_diff.cpp:50).
+- `policy_diff` pairs rules by name (first match), otherwise by rank among unnamed rules of the same prio (policy_diff.cpp:77-112). It reports an otherwise unchanged rule as "moved" when its partner's table index differs (`j != i`, policy_diff.cpp:173), so an insert above a rule makes it look moved; positions are prio-sorted table indexes, not file lines. It loads both policies through `policy_load`, so it overwrites the global table (policy_diff.cpp:50). Details and runs: work/GH-1/archeology.md.
 
 ## Facts that surprise people
 

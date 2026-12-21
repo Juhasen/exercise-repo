@@ -10,6 +10,7 @@
 #include "ip_util.h"
 #include "logger.h"
 #include "ports.h"
+#include "strutil.h"
 
 #include <string.h>
 
@@ -112,6 +113,18 @@ static void count_action(int action)
     }
 }
 
+/* Fills rule_id and file from the rule at idx, or for the default action when idx < 0. */
+static void set_origin(Decision* d, int idx)
+{
+    if (idx >= 0 && idx < g_ruleCount) {
+        d->rule_id = g_rules[idx].line;
+        str_copy(d->file, g_rules[idx].file, sizeof(d->file));
+    } else {
+        d->rule_id = -1;
+        str_copy(d->file, g_loaded ? g_config.policy_file : "", sizeof(d->file));
+    }
+}
+
 /*
  * Evaluates one packet. Returns 1 when a rule decided, 0 when the
  * default action applied.
@@ -129,6 +142,7 @@ int evaluate_packet(const Packet* p, Decision* out)
     d.action = g_config.default_action;
     d.rule = -1;
     d.cached = 0;
+    set_origin(&d, -1);
 
     g_stats.evaluated++;
     g_stats.bytes_total += p->bytes;
@@ -141,6 +155,7 @@ int evaluate_packet(const Packet* p, Decision* out)
         } else {
             g_stats.defaulted++;
         }
+        set_origin(&d, d.rule);
         count_action(d.action);
         g_lastMatch = d.rule;
         if (g_config.log_matches) {
@@ -162,12 +177,14 @@ int evaluate_packet(const Packet* p, Decision* out)
             ld.action = ACT_LOG_ONLY;
             ld.rule = i;
             ld.cached = 0;
+            set_origin(&ld, i);
             log_decision(p, &ld);
             g_stats.hits[i]++;
             continue;
         }
         d.action = r->action;
         d.rule = i;
+        set_origin(&d, i);
         found = 1;
         g_stats.hits[i]++;
         g_stats.bytes[i] += p->bytes;
@@ -180,6 +197,7 @@ int evaluate_packet(const Packet* p, Decision* out)
     if (!found) {
         d.action = g_config.default_action;
         d.rule = -1;
+        set_origin(&d, -1);
         g_stats.defaulted++;
     }
     count_action(d.action);

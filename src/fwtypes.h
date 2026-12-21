@@ -86,6 +86,8 @@ struct Decision {
     int       action;             /* FwAction */
     int       rule;               /* matched rule, -1 when the default action applied */
     int       cached;             /* 1 when served from the decision cache */
+    int       rule_id;            /* line of the rule in its file, -1 for the default action */
+    char      file[FW_MAX_PATH];  /* file of the rule, top-level policy for the default action */
 };
 
 #endif /* FWPE_FWTYPES_H */

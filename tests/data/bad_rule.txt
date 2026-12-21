@@ -1,0 +1,5 @@
+# one bad line at 4
+prio=10 deny tcp from 10.1.0.0/16 to any name=ok1
+prio=20 allow tcp from 10.2.0.0/16 to any name=ok2
+allow tcp from @admins to any
+prio=30 allow udp from 10.3.0.0/16 to any name=ok3

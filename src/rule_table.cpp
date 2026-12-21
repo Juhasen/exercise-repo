@@ -9,6 +9,7 @@
 #include "matcher.h"
 #include "ports.h"
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 
@@ -62,27 +63,20 @@ int rule_table_add(const Rule* r)
 }
 
 /*
- * Re-sorts the table after priorities were changed in place.
- * qsort() was too slow on the appliance CPU for big policies,
- * so this is a plain shell sort with the Ciura gap sequence.
+ * Re-sorts the table after priorities were changed in place. Stable:
+ * rules with the same priority keep their order of appearance (seq).
  */
+static bool rule_before(const Rule& a, const Rule& b)
+{
+    if (a.prio != b.prio) {
+        return a.prio < b.prio;
+    }
+    return a.seq < b.seq;
+}
+
 void rule_table_sort(void)
 {
-    static const int gaps[] = { 701, 301, 132, 57, 23, 10, 4, 1 };
-    int g;
-    int i;
-    int j;
-
-    for (g = 0; g < (int)(sizeof(gaps) / sizeof(gaps[0])); g++) {
-        int gap = gaps[g];
-        for (i = gap; i < g_ruleCount; i++) {
-            Rule tmp = g_rules[i];
-            for (j = i; j >= gap && g_rules[j - gap].prio >= tmp.prio; j -= gap) {
-                g_rules[j] = g_rules[j - gap];
-            }
-            g_rules[j] = tmp;
-        }
-    }
+    std::stable_sort(g_rules, g_rules + g_ruleCount, rule_before);
 }
 
 /*

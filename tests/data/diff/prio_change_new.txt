@@ -1,0 +1,4 @@
+default deny
+prio=50 allow tcp from any to 192.168.20.10 port https name=A
+prio=10 allow tcp from any to 192.168.20.11 port https name=B
+prio=50 allow tcp from any to 192.168.20.12 port https name=C

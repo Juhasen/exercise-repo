@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="pl" data-theme="paloalto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code prowadzi pracę · dzień 2</title>
+  <style>
+    :root {
+      --bg-dark:#0f141c; --bg-dark-card:#181f2c; --bg-light:#f4f6f8; --bg-white:#fff;
+      --text-dark:#12161f; --text-muted:#556275; --text-light:#fff; --text-light-muted:#9ba7b7;
+      --primary:#fa582d; --primary-text:#b93a12; --primary-light:#fff0eb; --accent:#00c0f3; --line:#dce2e8;
+      --success:#2aa876; --shadow:0 24px 70px rgba(15,20,28,.18);
+      --font:"Avenir Next","Segoe UI",Arial,sans-serif; --mono:"SFMono-Regular",Consolas,monospace;
+    }
+    html[data-theme="ocean"] { --primary:#0b78d0; --primary-text:#0a5fa6; --primary-light:#eaf5ff; --accent:#13a8a8; --bg-dark:#0b1725; }
+    html[data-theme="forest"] { --primary:#23805e; --primary-text:#1b6248; --primary-light:#eaf7f0; --accent:#d49b27; --bg-dark:#102019; }
+    html[data-theme="mono"] { --primary:#242933; --primary-text:#242933; --primary-light:#eceff3; --accent:#697586; --bg-dark:#101216; }
+    html[lang="pl"] .en, html[lang="en"] .pl { display:none !important; }
+    * { box-sizing:border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#080b10; font-family:var(--font); color:var(--text-dark); }
+    button { font:inherit; }
+    code, pre { font-family:var(--mono); }
+    code { padding:1px 6px; border-radius:6px; background:var(--bg-light); font-size:.9em; }
+    .dark code { background:rgba(255,255,255,.1); }
+    .deck { position:relative; width:100%; height:100%; display:grid; place-items:center; }
+    .slide-container { position:relative; width:1280px; height:720px; overflow:hidden; background:var(--bg-light); box-shadow:var(--shadow); transform-origin:center; }
+    .slide { position:absolute; inset:0; display:none; padding:54px 68px 48px; background:var(--bg-light); overflow:hidden; }
+    .slide.active { display:block; }
+    .slide.dark { color:var(--text-light); background:var(--bg-dark); }
+    .slide.white { background:var(--bg-white); }
+    .slide::after { content:attr(data-index); position:absolute; right:30px; bottom:20px; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--text-muted); }
+    .slide.dark::after { color:var(--text-light-muted); }
+    .eyebrow { margin:0 0 10px; color:var(--primary-text); font-size:14px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { max-width:1040px; margin-bottom:20px; font-size:60px; line-height:1.03; letter-spacing:-.04em; }
+    h2 { max-width:1120px; margin-bottom:22px; font-size:38px; line-height:1.1; letter-spacing:-.03em; }
+    h3 { margin-bottom:8px; font-size:20px; line-height:1.2; }
+    p { font-size:19px; line-height:1.45; }
+    .lead { max-width:920px; color:var(--text-muted); font-size:23px; line-height:1.35; }
+    .dark .lead { color:var(--text-light-muted); }
+    .muted { color:var(--text-muted); }
+    .accent { color:var(--primary-text); }
+    .dark .eyebrow, .dark .accent { color:var(--primary); }
+    .meta { position:absolute; left:68px; bottom:50px; color:var(--text-light-muted); font-size:15px; font-weight:700; letter-spacing:.04em; }
+    .brand-mark { position:absolute; top:54px; right:68px; display:flex; align-items:center; gap:11px; font-size:13px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+    .brand-mark i { display:block; width:18px; height:18px; background:var(--primary); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+    .hero-orbit { position:absolute; right:-92px; bottom:-195px; width:610px; height:610px; border:1px solid rgba(255,255,255,.16); border-radius:50%; }
+    .hero-orbit::before,.hero-orbit::after { content:""; position:absolute; border-radius:50%; }
+    .hero-orbit::before { inset:84px; border:2px solid rgba(0,192,243,.38); }
+    .hero-orbit::after { inset:180px; background:var(--primary); box-shadow:0 0 0 28px rgba(250,88,45,.15); }
+    .panel { background:var(--bg-white); border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 30px rgba(17,22,31,.06); }
+    .dark .panel { background:var(--bg-dark-card); border-color:rgba(255,255,255,.1); box-shadow:none; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .card { padding:22px 24px; }
+    .card p, .card li { margin:0; color:var(--text-muted); font-size:16px; line-height:1.4; }
+    .dark .card p, .dark .card li { color:var(--text-light-muted); }
+    .card ul { margin:8px 0 0; padding-left:18px; display:grid; gap:6px; }
+    .card .tag { display:inline-block; margin-bottom:12px; padding:4px 9px; border-radius:99px; background:var(--primary-light); color:var(--primary-text); font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; }
+    .card.hot { border-top:5px solid var(--primary); }
+    .card.cool { border-top:5px solid var(--accent); }
+    .card.ok { border-top:5px solid var(--success); }
+    table.t { width:100%; border-collapse:separate; border-spacing:0; font-size:16px; background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    table.t th { padding:11px 14px; text-align:left; background:var(--bg-dark); color:white; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+    table.t td { padding:10px 14px; border-top:1px solid var(--line); vertical-align:top; line-height:1.35; }
+    table.t tr.break td { background:var(--bg-light); color:var(--text-muted); }
+    table.t td:first-child { white-space:nowrap; font-weight:800; }
+    pre.term { margin:0; padding:18px 20px; white-space:pre-wrap; background:var(--bg-dark); color:white; border-radius:12px; font-size:15px; line-height:1.55; }
+    pre.term .dim { color:var(--text-light-muted); } pre.term .ok { color:#6be3b0; } pre.term .bad { color:#ff8a6b; }
+    .tok { align-items:stretch; }
+    .tok .card { display:flex; flex-direction:column; }
+    .tok .chip { margin-top:auto; padding-top:18px; display:flex; align-items:center; gap:14px; }
+    .tok .chip .tile { width:60px; height:60px; flex:none; border-radius:14px; border:1px solid #d9dde3; background:#fff; display:grid; place-items:center; overflow:hidden; }
+    .tok .chip .tile.dark { background:#000; border-color:#000; }
+    .tok .chip .tile img { width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+    .tok .chip .tile.dark img { width:70%; height:70%; object-fit:contain; }
+    .tok .chip .tile svg { width:26px; height:26px; fill:none; stroke:#5b6470; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .tok .chip b { display:block; font-size:12px; font-weight:600; color:#5b6470; margin-bottom:3px; }
+    .tok .chip code { font-size:16px; }
+    .ico { display:grid; place-items:center; width:46px; height:46px; margin-bottom:14px; border-radius:13px; background:var(--primary-light); color:var(--primary-text); }
+    .ico svg, .step .dot svg, .mini .dot svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .card.cool .ico { background:#e3f7fd; color:#00799c; }
+    .card.ok .ico { background:#e5f5ee; color:#1d7f58; }
+    .dark .ico { background:rgba(250,88,45,.16); color:var(--primary); }
+    .dark .card.cool .ico { background:rgba(0,192,243,.14); color:var(--accent); }
+    .dark .card.ok .ico { background:rgba(42,168,118,.18); color:#5fd3a2; }
+    .lane { display:grid; grid-template-columns:200px 1fr; gap:28px; align-items:center; }
+    .lane.done { opacity:.45; }
+    .lane-label h3 { margin:0 0 6px; } .lane-label p { margin:0; color:var(--text-muted); font-size:15px; line-height:1.35; }
+    .track { position:relative; display:flex; justify-content:space-between; }
+    .track::before { content:""; position:absolute; left:50px; right:50px; top:35px; height:3px; border-radius:3px; background:linear-gradient(90deg,var(--line),var(--primary)); }
+    .step { position:relative; z-index:1; display:grid; justify-items:center; gap:8px; width:118px; text-align:center; font-size:15px; font-weight:800; line-height:1.2; }
+    .step small { display:block; margin-top:2px; color:var(--text-muted); font-size:12px; font-weight:700; }
+    .step .dot { display:grid; place-items:center; width:72px; height:72px; border-radius:50%; background:var(--bg-white); border:2px solid var(--line); color:var(--text-dark); box-shadow:0 8px 20px rgba(17,22,31,.07); }
+    .step .dot svg { width:30px; height:30px; }
+    .step.gate .dot { background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 0 0 9px var(--primary-light); }
+    .step.gate { color:var(--primary-text); }
+    .mini { display:flex; align-items:flex-start; gap:6px; margin-top:auto; padding-top:22px; border-top:1px dashed var(--line); }
+    .mini .it { display:grid; justify-items:center; gap:6px; width:74px; color:var(--text-muted); font-size:12px; font-weight:800; text-align:center; }
+    .mini .dot { display:grid; place-items:center; width:50px; height:50px; border-radius:50%; background:var(--bg-light); color:var(--text-dark); }
+    .mini .ar { padding-top:15px; color:var(--text-muted); font-weight:900; }
+    .mini .it.bad .dot { border:2px dashed #c9d1da; background:none; color:#9aa6b4; }
+    .mini .it.good .dot { background:var(--success); color:#fff; }
+    .mini .it.lead .dot { background:var(--primary-light); color:var(--primary-text); }
+    .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .flow .node { padding:12px 14px; border-radius:12px; background:white; border:1px solid var(--line); font-size:15px; font-weight:800; }
+    .flow .node small { display:block; margin-top:3px; color:var(--text-muted); font-size:12px; font-weight:700; }
+    .flow .node.gate { background:var(--primary-text); color:white; border-color:var(--primary-text); }
+    .flow .node.gate small { color:#ffe1d8; }
+    .flow .arrow { color:var(--text-muted); font-size:20px; font-weight:900; }
+    .scale { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:26px; }
+    .scale div { padding:22px 16px; border-radius:14px; background:var(--bg-dark-card); border:1px solid rgba(255,255,255,.12); text-align:center; }
+    .scale b { display:block; font-size:46px; color:var(--primary); }
+    .scale span { color:var(--text-light-muted); font-size:15px; }
+    .checklist { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    .checklist li { display:grid; grid-template-columns:40px 1fr; gap:12px; align-items:center; padding:12px 14px; background:white; border:1px solid var(--line); border-radius:12px; font-size:16px; }
+    .checklist li b { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--primary-text); color:white; font-size:15px; }
+    .checklist li:nth-child(even) b { background:#06718c; }
+    .note { margin-top:18px; color:var(--text-muted); font-size:15px; }
+    .dark .note { color:var(--text-light-muted); }
+    .unverified { display:inline-block; padding:2px 8px; border-radius:6px; background:#fff3cd; color:#7a5a00; font-size:12px; font-weight:900; letter-spacing:.04em; }
+    .fragment { opacity:.14; transform:translateY(8px); transition:.2s ease; }
+    .fragment.visible { opacity:1; transform:none; }
+    .notes { display:none !important; }
+    #progress { position:fixed; z-index:80; left:0; bottom:0; height:4px; width:0; background:var(--primary); transition:width .2s ease; }
+    #controls { position:fixed; z-index:90; right:18px; bottom:18px; display:flex; align-items:center; gap:8px; padding:7px; border-radius:13px; background:rgba(15,20,28,.88); backdrop-filter:blur(10px); transition:.2s ease; }
+    #controls.hidden { opacity:0; pointer-events:none; }
+    #controls button { min-width:34px; height:34px; border:0; border-radius:8px; background:#283142; color:white; cursor:pointer; font-size:14px; font-weight:900; }
+    #controls button:hover { background:var(--primary); }
+    #counter { min-width:66px; color:white; text-align:center; font-size:12px; font-weight:900; letter-spacing:.06em; }
+    #help { position:fixed; z-index:95; left:18px; bottom:18px; padding:9px 13px; border-radius:10px; background:rgba(15,20,28,.84); color:white; font-size:12px; letter-spacing:.04em; }
+    body.grid-mode { overflow:auto; background:#111722; }
+    body.grid-mode .deck { height:auto; padding:28px; display:block; }
+    body.grid-mode .slide-container { width:auto; height:auto; transform:none !important; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; background:transparent; box-shadow:none; }
+    body.grid-mode .slide { position:relative; display:block; width:100%; height:auto; aspect-ratio:16/9; padding:18px; cursor:pointer; }
+    body.grid-mode .slide > *:not(.eyebrow):not(h1):not(h2):not(div:first-child) { display:none; }
+    body.grid-mode .slide h1,body.grid-mode .slide h2 { font-size:20px; }
+    body.grid-mode #controls,body.grid-mode #progress,body.grid-mode #help { display:none; }
+    #admin { position:fixed; z-index:100; inset:0; display:none; background:rgba(4,7,11,.76); backdrop-filter:blur(12px); }
+    #admin.open { display:grid; place-items:center; }
+    .admin-card { width:min(720px,90vw); padding:30px; border-radius:20px; background:white; box-shadow:var(--shadow); }
+    .admin-row { display:flex; flex-wrap:wrap; gap:10px; margin:15px 0 24px; }
+    .admin-row button { padding:10px 14px; border:1px solid var(--line); border-radius:9px; background:var(--bg-light); cursor:pointer; font-weight:800; }
+    .shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; color:var(--text-muted); font-size:14px; }
+    .shortcuts b { color:var(--text-dark); }
+    @media (max-width:700px) { #help { display:none; } }
+    @media print {
+      @page { size:13.333in 7.5in; margin:0; }
+      html,body { width:auto; height:auto; overflow:visible; background:white; }
+      .deck { display:block; }
+      .slide-container { width:auto; height:auto; transform:none !important; box-shadow:none; }
+      .slide { position:relative; display:block !important; width:13.333in; height:7.5in; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .fragment { opacity:1 !important; transform:none !important; }
+      #controls,#progress,#help,#admin { display:none !important; }
+    }
+    /* Visual direction v2: graphite, Bahnschrift headings, quiet cards, act rail. */
+    :root {
+      --bg-dark:#1c2127; --bg-dark-card:#262c34; --bg-light:#f3f5f7; --text-dark:#14181d; --text-muted:#59636f;
+      --accent:#3d5a73; --success:#1f9d6b; --line:#dfe4e9;
+      --font:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+      --display:"Bahnschrift","Segoe UI",Arial,sans-serif;
+      --mono:"Cascadia Mono",Consolas,monospace;
+    }
+    h1, h2, h3, .eyebrow, .brand-mark, .meta, table.t th, .card .tag, .step, .mini .it, .rail, #counter, .scale b { font-family:var(--display); }
+    h1 { font-weight:700; letter-spacing:-.02em; }
+    h2 { font-weight:600; letter-spacing:-.015em; }
+    h3 { font-weight:600; letter-spacing:0; }
+    .slide h1 .accent { color:inherit; }
+    .eyebrow { margin-bottom:8px; color:var(--text-muted); font-size:17px; font-weight:400; letter-spacing:0; text-transform:none; }
+    .dark .eyebrow { color:var(--text-light-muted); }
+    .brand-mark { font-size:15px; font-weight:400; letter-spacing:0; text-transform:none; }
+    .meta { font-weight:400; letter-spacing:0; }
+    .hero-orbit::before { border-color:rgba(255,255,255,.14); }
+    .panel { border-radius:10px; box-shadow:none; }
+    .card.hot, .card.cool, .card.ok { border-top:1px solid var(--line); }
+    .dark .card.hot, .dark .card.cool, .dark .card.ok { border-top-color:rgba(255,255,255,.1); }
+    .card.gate { border-top:4px solid var(--primary); }
+    .card .tag { align-self:flex-start; border-radius:6px; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }
+    .card.cool .ico { background:#e8edf2; color:var(--accent); }
+    .dark .card.cool .ico { background:rgba(255,255,255,.08); color:#c9d3de; }
+    .card.ok .ico { background:#e3f4ec; color:var(--success); }
+    table.t { border-radius:10px; }
+    table.t th { font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; }
+    pre.term { border-radius:10px; }
+    .checklist li { border-radius:10px; }
+    .checklist li:nth-child(even) b { background:var(--accent); }
+    .track::before { background:var(--line); }
+    .step .dot { box-shadow:none; }
+    .mini .it.good .dot { background:var(--success); }
+    #help { display:none; }
+    .rail { display:flex; align-items:center; gap:18px; margin:0 0 14px; }
+    .rail ol { display:flex; align-items:center; gap:3px; margin:0; padding:0; list-style:none; }
+    .rail li { display:flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border-radius:99px; color:#8a95a3; font-size:13px; white-space:nowrap; }
+    .rail li b { display:grid; place-items:center; width:20px; height:20px; border:1px solid #c5cdd6; border-radius:50%; font-size:11px; font-weight:600; }
+    .rail li svg { width:16px; height:16px; margin:0 2px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .rail li.done { color:var(--text-muted); }
+    .rail li.done b { background:#dde3e9; border-color:#dde3e9; }
+    .rail li.cur { background:var(--text-dark); color:#fff; }
+    .rail li.cur b { border-color:rgba(255,255,255,.5); }
+    .rail li.cur.g { background:var(--primary); }
+    .rail-meta { margin-left:auto; color:var(--text-muted); font-family:var(--font); font-size:15px; white-space:nowrap; }
+    .mascot { position:absolute; left:982px; top:548px; z-index:2; width:170px; height:auto; }
+    .hero-orbit::after { background:var(--bg-dark-card); box-shadow:0 0 0 2px var(--primary), 0 0 0 28px rgba(250,88,45,.15); }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-signpost" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 5h11l3 3-3 3H5z"/><path d="M8 21h8"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6M9 15h6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7 21h13"/><path d="M4 15l9-9a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-8 8H8z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9a6 6 0 0 1-6 6H6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a7 7 0 0 1 4 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></symbol></defs></svg>
+  <main class="deck">
+    <div class="slide-container" id="stage">
+
+      <section class="slide dark active" data-index="01" data-title-pl="Wykonanie i automatyzacja" data-title-en="Delivery and automation">
+        <div class="brand-mark"><i></i><span class="pl">Warsztat, dzień 2 z 2</span><span class="en">Workshop, day 2 of 2</span></div>
+        <div style="position:absolute;left:68px;top:170px;z-index:2">
+          <p class="eyebrow"><span class="pl">Wykonanie i automatyzacja</span><span class="en">Delivery and automation</span></p>
+          <h1><span class="pl">Od zaakceptowanej spec<br>do decyzji <span class="accent">„merge / nie”</span></span><span class="en">From an accepted spec<br>to a <span class="accent">“merge / no”</span> decision</span></h1>
+          <p class="lead"><span class="pl">Plany, implementacja test-first, walidacja, review dowodów, flow ticket → PR na projekt, skille pisane przez AI i ćwiczenie z incydentem.</span><span class="en">Plans, test-first implementation, validation, evidence review, a ticket-to-PR flow for your project, AI-written skills and an incident exercise.</span></p>
+        </div>
+        <div class="hero-orbit"></div>
+        <svg class="mascot" viewBox="0 0 15 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="#d97757"><rect x="2" y="0" width="11" height="6"/><rect x="0" y="2" width="2" height="2"/><rect x="13" y="2" width="2" height="2"/><rect x="3" y="6" width="1" height="3"/><rect x="5" y="6" width="1" height="3"/><rect x="9" y="6" width="1" height="3"/><rect x="11" y="6" width="1" height="3"/></g><g fill="#1c2127"><rect x="4" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/></g></svg>
+        <div class="meta">TTPSC, 21.12.2026</div>
+      </section>
+
+      <section class="slide white" data-index="02" data-title-pl="Agenda dnia 2" data-title-en="Day 2 agenda">
+        <p class="eyebrow"><span class="pl">21.12, 4 godziny</span><span class="en">21 Dec, 4 hours</span></p>
+        <h2><span class="pl">Agenda dnia 2</span><span class="en">Day 2 agenda</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Czas</span><span class="en">Time</span></th><th><span class="pl">Blok</span><span class="en">Block</span></th><th><span class="pl">Wynik</span><span class="en">Result</span></th></tr>
+          <tr><td>0:00–0:15</td><td><span class="pl">Aktualizacja repo i gdzie skończył dzień 1</span><span class="en">Repo update and where day 1 ended</span></td><td><span class="pl">Repo na dzień 2</span><span class="en">Repo ready for day 2</span></td></tr>
+          <tr><td>0:15–0:35</td><td><span class="pl"><b>Akt 4</b> – Story plan i <b>Akt 5</b> – Test plan, równolegle</span><span class="en"><b>Act 4</b> – Story plan and <b>Act 5</b> – Test plan, in parallel</span></td><td><code>story-plan.md</code>, <code>test-plan.md</code></td></tr>
+          <tr><td>0:35–1:15</td><td><span class="pl"><b>Akt 6</b> – Implementacja i walidacja jednego story</span><span class="en"><b>Act 6</b> – Implementation and validation of one story</span></td><td><span class="pl">Zmiana, <code>validation.md</code></span><span class="en">Change, <code>validation.md</code></span></td></tr>
+          <tr><td>1:15–1:30</td><td><span class="pl"><b>Akt 7</b> – Review dowodów, bramka 2</span><span class="en"><b>Act 7</b> – Evidence review, gate 2</span></td><td><span class="pl"><code>review.md</code>, decyzja</span><span class="en"><code>review.md</code>, decision</span></td></tr>
+          <tr class="break"><td>1:30–1:40</td><td><span class="pl">Przerwa</span><span class="en">Break</span></td><td></td></tr>
+          <tr><td>1:40–2:25</td><td><span class="pl"><b>Z ćwiczenia na projekt:</b> flow ticket → PR, gdzie trzymać skille</span><span class="en"><b>From exercise to project:</b> the ticket-to-PR flow, where to keep skills</span></td><td><span class="pl"><code>/ticket-to-pr</code>, decyzja</span><span class="en"><code>/ticket-to-pr</code>, decision</span></td></tr>
+          <tr><td>2:25–2:50</td><td><span class="pl">Tips &amp; tricks: grilling, skille pisane przez AI, prompt-audit, sesje</span><span class="en">Tips &amp; tricks: grilling, AI-written skills, prompt-audit, sessions</span></td><td><span class="pl">Narzędzia do skilli</span><span class="en">Tools for skills</span></td></tr>
+          <tr><td>2:50–3:00</td><td><span class="pl">Gdy w skillu jest za dużo: limity i kompakcja</span><span class="en">When a skill is too big: limits and compaction</span></td><td><span class="pl">Reguła rozmiaru</span><span class="en">A size rule</span></td></tr>
+          <tr><td>3:00–3:30</td><td><span class="pl">Ćwiczenie: incydent INC-2291 od reprodukcji do raportu walidacji</span><span class="en">Exercise: incident INC-2291 from reproduction to a validation report</span></td><td><span class="pl">Raport z incydentu</span><span class="en">An incident report</span></td></tr>
+          <tr class="break"><td>3:30–3:40</td><td><span class="pl">Zapas i krótka przerwa</span><span class="en">Buffer and a short break</span></td><td></td></tr>
+          <tr><td>3:40–4:00</td><td><span class="pl">Podsumowanie: reguły do <code>CLAUDE.md</code>, prawdziwy ticket</span><span class="en">Summary: rules for <code>CLAUDE.md</code>, a real ticket</span></td><td><span class="pl">Następne kroki</span><span class="en">Next steps</span></td></tr>
+        </table>
+      </section>
+
+      <section class="slide white" data-index="03" data-title-pl="Aktualizacja repo" data-title-en="Update your repo">
+        <p class="eyebrow"><span class="pl">Start, 5 minut</span><span class="en">Start, 5 minutes</span></p>
+        <h2><span class="pl">Przełącz się na bazę dnia 2 i pracuj na własnym branchu</span><span class="en">Switch to the day 2 baseline and work on your own branch</span></h2>
+        <div class="grid2">
+          <div>
+            <pre class="term">git add -A
+git commit -m "day 1 artifacts"
+git branch XX-day1
+git fetch origin
+git switch -c XX-day2 --no-track origin/day-2-baseline
+git log -1 --oneline
+<span class="ok">33399e0 (HEAD -&gt; XX-day2, origin/day-2-baseline) Day 2 baseline: ticket-to-pr flow, new skills, ticket, settings on top of day 1 results</span></pre>
+            <p class="note"><span class="pl">XX to Twoje inicjały (np. <code>kj</code>). Sprawdź: w <code>/skills</code> jest <code>ticket-to-pr</code>, a w <code>epics/</code> plik <code>TICKET-diff-noise.md</code>.</span><span class="en">XX is your initials (e.g. <code>kj</code>). Check: <code>/skills</code> lists <code>ticket-to-pr</code> and <code>epics/</code> has <code>TICKET-diff-noise.md</code>.</span></p>
+          </div>
+          <div>
+            <div class="panel card cool"><span class="ico"><svg><use href="#i-layers"/></svg></span><h3><span class="pl">Wszyscy startują z tej samej bazy</span><span class="en">Everyone starts from the same baseline</span></h3><p><span class="pl">Gałąź <code>day-2-baseline</code> to stan po dniu 1 plus nowe skille i ticket. Bez rebase i bez konfliktów.</span><span class="en">The <code>day-2-baseline</code> branch is the state after day 1 plus the new skills and the ticket. No rebase and no conflicts.</span></p></div>
+            <div class="panel card" style="margin-top:14px"><span class="ico"><svg><use href="#i-book"/></svg></span><h3><span class="pl">Twój dzień 1 zostaje na <code>XX-day1</code></span><span class="en">Your day 1 stays on <code>XX-day1</code></span></h3><p><span class="pl">Potrzebny plik: <code>git checkout XX-day1 -- ścieżka</code>.</span><span class="en">Need a file: <code>git checkout XX-day1 -- path</code>.</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="04" data-title-pl="Gdzie jesteśmy" data-title-en="Where we are">
+        <h2><span class="pl">Dzień 1 dał spec. Dziś ją wykonujemy.</span><span class="en">Day 1 produced a spec. Today we deliver it.</span></h2>
+        <div class="lane done" style="margin-top:26px"><div class="lane-label"><h3><span class="pl">Dzień 1: zrobione</span><span class="en">Day 1: done</span></h3><p><span class="pl">Notatka, ADR, spec.</span><span class="en">Note, ADR, spec.</span></p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-flag"/></svg></span><span>Epic<small>EPIC-112</small></span></div><div class="step"><span class="dot"><svg><use href="#i-search"/></svg></span><span><span class="pl">Archeologia</span><span class="en">Archeology</span><small><span class="pl">akt 1</span><span class="en">act 1</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-signpost"/></svg></span><span>ADR<small><span class="pl">akt 2</span><span class="en">act 2</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-clipboard"/></svg></span><span>Spec + review<small><span class="pl">akt 3</span><span class="en">act 3</span></small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 1</span><span class="en">Gate 1</span><small><span class="pl">akceptacja spec</span><span class="en">spec accepted</span></small></span></div></div></div>
+        <div class="lane" style="margin-top:30px"><div class="lane-label"><h3><span class="pl">Dzień 2: dziś</span><span class="en">Day 2: today</span></h3><p><span class="pl">Od spec do decyzji „merge / nie”.</span><span class="en">From the spec to a “merge / no” decision.</span></p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-list"/></svg></span><span>Story plan<small><span class="pl">akt 4</span><span class="en">act 4</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-flask"/></svg></span><span>Test plan<small><span class="pl">akt 5</span><span class="en">act 5</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-code"/></svg></span><span><span class="pl">Implementacja + walidacja</span><span class="en">Implementation + validation</span><small><span class="pl">akt 6</span><span class="en">act 6</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-eye"/></svg></span><span>Review<small><span class="pl">akt 7</span><span class="en">act 7</span></small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 2</span><span class="en">Gate 2</span><small><span class="pl">merge / nie</span><span class="en">merge / no</span></small></span></div></div></div>
+        <div class="grid2" style="margin-top:30px">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-alert"/></svg></span><h3><span class="pl">Bramka 1 nie zamknięta?</span><span class="en">Gate 1 not closed?</span></h3><p><span class="pl">Start od spec referencyjnej. Najpierw zacommituj swoją pracę: git odmówi przełączenia, gdy zmiany kolidują.</span><span class="en">Start from the reference spec. Commit your work first: git refuses to switch when changes conflict.</span></p></div>
+          <pre class="term">act.cmd 3 backup
+<span class="dim">-> branch act-3-backup from tag backup/act-3</span>
+<span class="dim">-> resumes the recorded session if FWPE_SESSIONS is set</span>
+act.cmd 4</pre>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="05" data-title-pl="Akt 4 Story plan" data-title-en="Act 4 Story plan">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="cur"><b>4</b>Story plan</li><li class=""><b>5</b>Test plan</li><li class=""><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">20 minut, Sonnet, devowie</span><span class="en">20 minutes, Sonnet, developers</span></span></div>
+        <h2><span class="pl">Story plan: pliki, funkcje, kolejność, najmniejszy test</span><span class="en">Story plan: files, functions, order, the smallest test</span></h2>
+        <div class="grid2">
+          <pre class="term">## S1: Rule ID is the line number
+- Criteria: AC1.1, AC1.2
+- Change: src/matcher.cpp:evaluate_packet
+  - fill Decision.rule_id
+- Order: 1. test  2. field  3. matcher
+- Proving test: tests/rule_id_test.cpp
+  :: rule_id_is_the_line_number
+- Must not break: first match wins
+  (src/matcher.cpp:177)
+
+## Files
+src/fwtypes.h
+src/matcher.cpp
+tests/rule_id_test.cpp
+CMakeLists.txt</pre>
+          <div>
+            <div class="panel card hot"><h3><span class="pl">Sekcja <code>Files</code> to umowa</span><span class="en">The <code>Files</code> section is a contract</span></h3><p><span class="pl">Akt 6 edytuje tylko pliki z tej listy. Inny plik? Stop i pytanie.</span><span class="en">Act 6 edits only files from this list. Another file? Stop and ask.</span></p></div>
+            <div class="panel card cool" style="margin-top:14px"><h3><span class="pl">„Must not break”</span><span class="en">“Must not break”</span></h3><p><span class="pl">Istniejące zachowanie z <code>file:line</code>. Tu wracają ustalenia z archeologii.</span><span class="en">Existing behaviour with <code>file:line</code>. This is where archeology findings come back.</span></p></div>
+            <div class="panel card ok" style="margin-top:14px"><h3><span class="pl">Jedno story na review</span><span class="en">One story per review</span></h3><p><span class="pl">Story ma mieścić się w jednym przeglądzie diffu.</span><span class="en">A story must fit in one diff review.</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="06" data-title-pl="Akt 5 Test plan" data-title-en="Act 5 Test plan">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="done"><b>4</b>Story plan</li><li class="cur"><b>5</b>Test plan</li><li class=""><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">równolegle z aktem 4, Sonnet, QA</span><span class="en">in parallel with act 4, Sonnet, QA</span></span></div>
+        <h2><span class="pl">Test plan: seam, komenda, oczekiwany wynik</span><span class="en">Test plan: seam, command, expected result</span></h2>
+        <table class="t">
+          <tr><th>Case</th><th><span class="pl">Kryterium</span><span class="en">Criterion</span></th><th>Seam</th><th><span class="pl">Komenda</span><span class="en">Command</span></th><th><span class="pl">Oczekiwane</span><span class="en">Expected</span></th></tr>
+          <tr><td>T1</td><td>AC1.1</td><td><code>evaluate_packet()</code></td><td><code>ctest --preset dev -R rule_id</code></td><td><code>rule_id == 13</code></td></tr>
+          <tr><td>T4</td><td>AC2.2</td><td><code>fwpe_reload()</code></td><td><code>ctest --preset dev -R reload</code></td><td><span class="pl">stara decyzja nie wraca z cache</span><span class="en">no old decision from the cache</span></td></tr>
+          <tr><td>M1</td><td>AC3.1</td><td>CLI</td><td><code>fwpe eval -p samples/policy.txt -k samples/packets.txt -w 4</code></td><td><span class="pl">ta sama decyzja co przy <code>-w 1</code></span><span class="en">same decision as with <code>-w 1</code></span></td></tr>
+        </table>
+        <div class="grid3" style="margin-top:22px">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-check"/></svg></span><h3><span class="pl">Każde kryterium ma przypadek</span><span class="en">Every criterion has a case</span></h3><p><span class="pl">Tabela pokrycia na początku planu. Luka jest jawna.</span><span class="en">A coverage table at the top of the plan. A gap is visible.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-flask"/></svg></span><h3><span class="pl">Ręcznie i automatycznie</span><span class="en">Manual and automated</span></h3><p><span class="pl">Manual QA: kroki z <code>fwpe</code>. Automation QA: tinytest w CMake.</span><span class="en">Manual QA: steps with <code>fwpe</code>. Automation QA: tinytest in CMake.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-clipboard"/></svg></span><h3><span class="pl">Test tego, co wymaga spec</span><span class="en">Test what the spec requires</span></h3><p><span class="pl">Nie tego, co mówią <code>docs/</code>. Archeologia wie, gdzie kłamią.</span><span class="en">Not what <code>docs/</code> say. Archeology knows where they lie.</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="07" data-title-pl="Akt 6 Implementacja" data-title-en="Act 6 Implementation">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="done"><b>4</b>Story plan</li><li class="done"><b>5</b>Test plan</li><li class="cur"><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">40 minut, Sonnet, świeży kontekst</span><span class="en">40 minutes, Sonnet, fresh context</span></span></div>
+        <h2><span class="pl">Test-first z warunkiem końca i limitem w prompcie</span><span class="en">Test-first with an end condition and a limit in the prompt</span></h2>
+        <div class="grid2">
+          <div>
+            <ol class="checklist">
+              <li><b>1</b><span><span class="pl">Testy z test planu dla jednego story</span><span class="en">Tests from the test plan for one story</span></span></li>
+              <li><b>2</b><span><span class="pl">Czerwone z oczekiwanego powodu</span><span class="en">Red for the expected reason</span></span></li>
+              <li><b>3</b><span><span class="pl">Najmniejsza zmiana do zielonego</span><span class="en">The smallest change to green</span></span></li>
+              <li><b>4</b><span><span class="pl">Cały zestaw testów po każdym story</span><span class="en">The full suite after each story</span></span></li>
+            </ol>
+          </div>
+          <div>
+            <pre class="term"><span class="dim"># from .claude/skills/act-6/SKILL.md</span>
+Done when: ctest --preset dev exits 0.
+Edit only the files in the Files section
+of the story plan.
+After three failed attempts at the same
+test, stop, write what you tried into
+validation.md and ask for help.</pre>
+            <div class="panel card hot" style="margin-top:14px"><h3><span class="pl">Bez <code>/goal</code> i <code>/loop</code></span><span class="en">No <code>/goal</code> or <code>/loop</code></span></h3><p><span class="pl">U zespołu prawdopodobnie zablokowane. Warunek końca i limit piszemy wprost w skillu.</span><span class="en">Probably blocked for the team. We write the end condition and the limit directly into the skill.</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="08" data-title-pl="Raport walidacji" data-title-en="Validation report">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="done"><b>4</b>Story plan</li><li class="done"><b>5</b>Test plan</li><li class="cur"><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class=""><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">Skill validate, DevOps</span><span class="en">validate skill, DevOps</span></span></div>
+        <h2><span class="pl">Raport walidacji: komenda, kod wyjścia, dowód</span><span class="en">Validation report: command, exit code, evidence</span></h2>
+        <pre class="term"># Validation: EPIC-112      Preset: dev      Commit: 3f2a91c
+
+## Commands
+| Command                       | Exit code | Notes                    |
+<span class="ok">| cmake --build --preset dev    | 0         | 0 warnings               |
+| ctest --preset dev            | 0         | 4/4 tests passed         |</span>
+
+## Test plan cases
+<span class="ok">| T1 rule_id_is_the_line_number | pass      | ctest output, line 12    |</span>
+<span class="bad">| M1 same decisions with -w 4   | fail      | 2 of 18 packets differ   |</span>
+| T6 reload under load          | not run   | needs an 8-core machine  |
+
+## Not verified
+- MSVC build (no Visual Studio on this machine)</pre>
+        <p class="note"><span class="pl">„Testy przechodzą” bez komendy i kodu wyjścia nie jest dowodem. Sekcja <i>Not verified</i> nigdy nie jest pusta bez słowa wyjaśnienia.</span><span class="en">“Tests pass” without a command and an exit code is not evidence. The <i>Not verified</i> section is never empty without saying why.</span></p>
+      </section>
+
+      <section class="slide white" data-index="09" data-title-pl="Akt 7 Review" data-title-en="Act 7 Review">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="done"><b>4</b>Story plan</li><li class="done"><b>5</b>Test plan</li><li class="done"><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class="cur"><b>7</b>Review</li><li class="g"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol><span class="rail-meta"><span class="pl">15 minut, Opus składa wynik</span><span class="en">15 minutes, Opus merges the result</span></span></div>
+        <h2><span class="pl">Review dowodów: trzej subagenci równolegle, bez czytania kodu</span><span class="en">Evidence review: three subagents in parallel, no code reading</span></h2>
+        <div class="grid3">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-book"/></svg></span><span class="tag">Standards</span><h3><span class="pl">Czy artefakty trzymają reguły</span><span class="en">Do the artifacts follow the rules</span></h3><p><span class="pl">Dowody z komendą i kodem wyjścia, linki zamiast kopii, zmienione tylko pliki z listy <i>Files</i>.</span><span class="en">Evidence with a command and an exit code, links instead of copies, only files from the <i>Files</i> list changed.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-clipboard"/></svg></span><span class="tag">Spec</span><h3><span class="pl">Kryterium → test → wynik</span><span class="en">Criterion → test → result</span></h3><p><span class="pl">Każde kryterium ma przypadek w test planie i wynik w walidacji. Nic ponad spec.</span><span class="en">Every criterion has a test plan case and a validation result. Nothing beyond the spec.</span></p></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-shield"/></svg></span><span class="tag">Risk</span><h3><span class="pl">Ryzyko bez dowodu</span><span class="en">A risk without evidence</span></h3><p><span class="pl">Ryzyka ze spec i ADR bez testu albo w <i>Not verified</i>. Tu głos ma security.</span><span class="en">Risks from the spec and ADR with no test or listed under <i>Not verified</i>. Security speaks here.</span></p></div>
+        </div>
+        <div class="grid2" style="margin-top:20px">
+          <pre class="term">git status --short
+git diff --stat &lt;base&gt;   <span class="dim"># -&gt; work/EPIC-112/change-summary.md</span>
+<span class="dim"># reviewers read artifacts and this list, not the chat</span>
+<span class="dim"># agent: reviewer (Opus, tools: Read, Grep, Glob)</span></pre>
+          <div class="panel card"><p><span class="pl">Recenzent w świeżym kontekście dostaje tylko ścieżki i swoją oś. Nie oceniamy jakości kodu: pytanie brzmi, czy dowody wystarczą, żeby zaufać zmianie.</span><span class="en">A reviewer in a fresh context gets only paths and its axis. We do not judge code quality: the question is whether the evidence is enough to trust the change.</span></p></div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="10" data-title-pl="Schemat uwag i bramka 2" data-title-en="Finding schema and gate 2">
+        <div class="rail"><ol><li class="done"><b>1</b><span class="pl">Archeologia</span><span class="en">Archeology</span></li><li class="done"><b>2</b>ADR</li><li class="done"><b>3</b>Spec</li><li class="g done"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 1</span><span class="en">Gate 1</span></li><li class="done"><b>4</b>Story plan</li><li class="done"><b>5</b>Test plan</li><li class="done"><b>6</b><span class="pl">Implementacja</span><span class="en">Implementation</span></li><li class="done"><b>7</b>Review</li><li class="g cur"><svg><use href="#i-shield"/></svg><span class="pl">Bramka 2</span><span class="en">Gate 2</span></li></ol></div>
+        <h2><span class="pl">Finding, Evidence, Confidence i tabela decyzji</span><span class="en">Finding, Evidence, Confidence and a decision table</span></h2>
+        <div class="grid2">
+          <pre class="term">### AC2.3 has no test case
+- Finding: cached decisions after reload
+  are not covered by any test
+- Evidence: spec.md AC2.3, test-plan.md
+  Coverage table has no row for it
+- Confidence: high
+- Missing evidence: none
+- Next check: add case T9, rerun validate</pre>
+          <table class="t">
+            <tr><th><span class="pl">Uwaga</span><span class="en">Finding</span></th><th><span class="pl">Oś</span><span class="en">Axis</span></th><th><span class="pl">Decyzja</span><span class="en">Decision</span></th></tr>
+            <tr><td><span class="pl">Cache po reload bez testu</span><span class="en">Cache after reload untested</span></td><td>Risk</td><td><span class="pl">bloker, poprawić</span><span class="en">blocker, fix</span></td></tr>
+            <tr><td><span class="pl">Brak testu AC2.3</span><span class="en">No test for AC2.3</span></td><td>Spec</td><td><span class="pl">poprawić</span><span class="en">fix</span></td></tr>
+            <tr><td><span class="pl">Link zamiast kopii</span><span class="en">Link instead of a copy</span></td><td>Standards</td><td><span class="pl">poprawić</span><span class="en">fix</span></td></tr>
+            <tr><td><span class="pl">„Może być wolno”</span><span class="en">“Might be slow”</span></td><td>Risk</td><td><span class="pl"><i>Unsupported</i>: brak dowodu</span><span class="en"><i>Unsupported</i>: no evidence</span></td></tr>
+          </table>
+        </div>
+        <p class="note"><span class="pl">Sprzeczności między recenzentami główny agent rozstrzyga jawnie. Każdą uwagę rozliczasz Ty: akceptuj, popraw, odrzuć.</span><span class="en">The main agent settles conflicts between reviewers in the open. You settle every finding: accept, fix, reject.</span></p>
+      </section>
+
+      <section class="slide" data-index="11" data-title-pl="Z ćwiczenia na projekt" data-title-en="From exercise to project">
+        <p class="eyebrow"><span class="pl">Z ćwiczenia na projekt</span><span class="en">From exercise to project</span></p>
+        <h2><span class="pl">Akty pasują do jednego epica. Projekt potrzebuje flow na każdy ticket.</span><span class="en">The acts fit one epic. A project needs a flow for every ticket.</span></h2>
+        <div class="grid2" style="margin-top:22px">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-target"/></svg></span><h3><span class="pl">Akty <code>/act-N</code></span><span class="en">Acts <code>/act-N</code></span></h3><p><span class="pl">Znają EPIC-112, jego pliki i nazwy. Dobre do nauki z trenerem. Nie podepniesz ich do innego zadania.</span><span class="en">They know EPIC-112, its files and names. Good for learning with a trainer. You cannot point them at another task.</span></p></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-repeat"/></svg></span><h3><span class="pl"><code>/ticket-to-pr</code></span><span class="en"><code>/ticket-to-pr</code></span></h3><p><span class="pl">Te same kroki i bramki, ale parametrem jest ticket: plik albo numer issue z GitHuba. Każdy etap to osobny skill w świeżym kontekście.</span><span class="en">The same steps and gates, but the parameter is a ticket: a file or a GitHub issue number. Each stage is a separate skill in a fresh context.</span></p></div>
+        </div>
+        <pre class="term" style="margin-top:22px">/ticket-to-pr work/_in/my-ticket.md
+/ticket-to-pr 42            <span class="dim"># gh issue view 42, only where gh is allowed</span>
+<span class="dim"># artifacts land in work/&lt;id&gt;/ : ticket.md, spec.md, ... PR.md</span></pre>
+      </section>
+
+      <section class="slide white" data-index="12" data-title-pl="Flow ticket → PR" data-title-en="Ticket-to-PR flow">
+        <p class="eyebrow"><span class="pl">Z ćwiczenia na projekt</span><span class="en">From exercise to project</span></p>
+        <h2><span class="pl">Ticket → PR: dwie bramki, każdy etap zostawia plik</span><span class="en">Ticket → PR: two gates, every stage leaves a file</span></h2>
+        <div class="lane" style="margin-top:24px"><div class="lane-label"><h3><span class="pl">Do bramki 1</span><span class="en">Up to gate 1</span></h3><p>Opus</p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-flag"/></svg></span><span>Intake<small>ticket.md</small></span></div><div class="step"><span class="dot"><svg><use href="#i-search"/></svg></span><span><span class="pl">Archeologia</span><span class="en">Archeology</span><small>archeology.md</small></span></div><div class="step"><span class="dot"><svg><use href="#i-signpost"/></svg></span><span>ADR<small><span class="pl">jeśli trzeba</span><span class="en">if needed</span></small></span></div><div class="step"><span class="dot"><svg><use href="#i-clipboard"/></svg></span><span>Spec + review<small>spec.md</small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 1</span><span class="en">Gate 1</span><small><span class="pl">człowiek</span><span class="en">human</span></small></span></div></div></div>
+        <div class="lane" style="margin-top:28px"><div class="lane-label"><h3><span class="pl">Po bramce 1</span><span class="en">After gate 1</span></h3><p>Sonnet, Opus</p></div><div class="track"><div class="step"><span class="dot"><svg><use href="#i-list"/></svg></span><span><span class="pl">Plany</span><span class="en">Plans</span><small>story + test</small></span></div><div class="step"><span class="dot"><svg><use href="#i-code"/></svg></span><span><span class="pl">Implementacja</span><span class="en">Implementation</span><small>test-first</small></span></div><div class="step"><span class="dot"><svg><use href="#i-check"/></svg></span><span><span class="pl">Walidacja</span><span class="en">Validation</span><small>validation.md</small></span></div><div class="step"><span class="dot"><svg><use href="#i-eye"/></svg></span><span>Review<small>review.md</small></span></div><div class="step gate"><span class="dot"><svg><use href="#i-shield"/></svg></span><span><span class="pl">Bramka 2</span><span class="en">Gate 2</span><small>PR.md</small></span></div></div></div>
+        <p class="note"><span class="pl">Skill nigdy nie robi push ani merge. Ostatni etap pisze <code>PR.md</code>; <code>gh pr create</code> tylko na Twoje polecenie i tam, gdzie <code>gh</code> jest dozwolone.</span><span class="en">The skill never pushes or merges. The last stage writes <code>PR.md</code>; <code>gh pr create</code> only when you ask and where <code>gh</code> is allowed.</span></p>
+      </section>
+
+      <section class="slide white" data-index="13" data-title-pl="Anatomia ticket-to-pr" data-title-en="Anatomy of ticket-to-pr">
+        <p class="eyebrow"><span class="pl">Z ćwiczenia na projekt</span><span class="en">From exercise to project</span></p>
+        <h2><span class="pl">Orkiestrator tylko koordynuje: stan, etapy, bramki</span><span class="en">The orchestrator only coordinates: state, stages, gates</span></h2>
+        <div class="grid2">
+          <pre class="term">---
+name: ticket-to-pr
+disable-model-invocation: true
+argument-hint: &lt;ticket file | issue number&gt;
+allowed-tools: Read Grep Glob Write(work/**)
+  Bash(gh issue view *) Agent
+---
+<span class="dim">1 read work/&lt;id&gt;/STATE.md, resume</span>
+<span class="dim">2 one subagent per stage, model from routing</span>
+<span class="dim">3 stop at each gate, wait for the human</span>
+<span class="dim">4 3 failed attempts -&gt; stop and ask</span></pre>
+          <pre class="term"># STATE: GH-42
+| # | Stage       | Status | Artifact     |
+| 0 | Intake      | done   | ticket.md    |
+| 1 | Archeology  | done   | archeology.md|
+| 3 | Spec        | done   | spec.md      |
+| 4 | Spec review | done   | spec-review.md|
+GATE 1: <span class="ok">approved by you</span>
+| 7 | Implement   | todo   |              |</pre>
+        </div>
+        <p class="note"><span class="pl">Stan na dysku pozwala wznowić po <code>/clear</code> albo po zerwanej sesji. Etapy to te same skille co w aktach, a pod spodem są skille Matta Pococka (wtyczka, jeśli jest, a bez niej adaptowane kopie, MIT): implementacja idzie przez <code>tdd</code>, review ma jego listę zapachów kodu, a <code>PR.md</code> jego szablon (podsumowanie, dowód, ryzyko merge).</span><span class="en">State on disk lets you resume after <code>/clear</code> or a dropped session. The stages are the same skills as in the acts, and underneath are Matt Pocock's skills (the plugin if installed, adapted copies otherwise, MIT): implementation follows <code>tdd</code>, review uses his code-smell list, and <code>PR.md</code> uses his template (summary, evidence, merge danger).</span></p>
+      </section>
+
+      <section class="slide white" data-index="14" data-title-pl="Ćwiczenie ticket-to-pr" data-title-en="Exercise: ticket-to-pr">
+        <p class="eyebrow"><span class="pl">Ćwiczenie, start na 20 minut, dalej w tle</span><span class="en">Exercise, start in 20 minutes, then in the background</span></p>
+        <h2><span class="pl">Odpal flow na małym tickecie od początku do końca</span><span class="en">Run the flow on a small ticket from start to finish</span></h2>
+        <pre class="term">claude --permission-mode acceptEdits
+/ticket-to-pr epics/TICKET-diff-noise.md</pre>
+        <div class="grid3" style="margin-top:22px">
+          <div class="panel card hot"><span class="tag">1</span><h3><span class="pl">Patrz na STATE.md</span><span class="en">Watch STATE.md</span></h3><p><span class="pl">Które etapy są <code>done</code>, jaki plik powstał.</span><span class="en">Which stages are <code>done</code>, which file appeared.</span></p></div>
+          <div class="panel card cool"><span class="tag">2</span><h3><span class="pl">Bramki: zatwierdzaj</span><span class="en">Gates: approve</span></h3><p><span class="pl">Na bramce 1 i 2 odpisz „ok” i leć dalej. Nie analizujemy spec ani kodu, chodzi o przebieg.</span><span class="en">At gate 1 and gate 2 reply “ok” and move on. We do not analyse the spec or the code, the point is the run.</span></p></div>
+          <div class="panel card ok"><span class="tag">3</span><h3><span class="pl">Na końcu: PR.md</span><span class="en">At the end: PR.md</span></h3><p><span class="pl">Napisz na czacie „+”, gdy powstał <code>PR.md</code>, albo „?” z numerem etapu, na którym utknęło.</span><span class="en">Post “+” when <code>PR.md</code> exists, or “?” with the stage where it got stuck.</span></p></div>
+        </div>
+        <p class="note"><span class="pl">Własnego ticketu z firmy tu nie używamy. Na projekcie ten sam skill zadziała na prawdziwym ticketcie, a Wasze reguły dopiszecie do <code>CLAUDE.md</code>.</span><span class="en">We do not use a company ticket here. On your project the same skill works on a real ticket, and you add your rules to <code>CLAUDE.md</code>.</span></p>
+      </section>
+
+      <section class="slide white" data-index="15" data-title-pl="Repo jako wtyczka" data-title-en="A repo as a plugin">
+        <p class="eyebrow"><span class="pl">Z ćwiczenia na projekt</span><span class="en">From exercise to project</span></p>
+        <h2><span class="pl">Skille z repo mogą stać się wtyczką</span><span class="en">Skills in a repo can become a plugin</span></h2>
+        <table class="t">
+          <tr><th></th><th><span class="pl">Skille w repo projektu</span><span class="en">Skills in the project repo</span></th><th><span class="pl">Te same skille jako wtyczka</span><span class="en">The same skills as a plugin</span></th></tr>
+          <tr><td><span class="pl">Skąd je masz</span><span class="en">Where you get them</span></td><td><span class="pl"><code>git clone</code>, leżą w <code>.claude/skills/</code></span><span class="en"><code>git clone</code>, they sit in <code>.claude/skills/</code></span></td><td><span class="pl">instalacja z marketplace, bez kopiowania plików</span><span class="en">installed from a marketplace, no files copied</span></td></tr>
+        </table>
+        <pre class="term" style="margin-top:16px">Resolve the Matt Pocock hybrid in the ticket-to-pr flow.
+1. Find which of Pocock's skills tdd, code-review and pr you can call: plugin ones
+   (mattpocock-skills:tdd) or ported ones copied under their own name (~/.claude/skills,
+   another plugin). Check your skill list and ~/.claude/skills. The repo copy
+   .claude/skills/tdd does not count. No network, no installs.
+2. Read the stage table in .claude/skills/ticket-to-pr/SKILL.md. Open every stage skill and
+   search it for "mattpocock". Check ticket-to-pr itself too.
+3. Found: in every hybrid place (implement, stage 9 review, write-pr) call that skill by its
+   exact name, delete the "if not available" fallback, set Skill(&lt;that name&gt;) in allowed-tools.
+4. Not found: delete every mattpocock-skills reference and Skill(...) permission,
+   point to the local copies (tdd, review-diff smell baseline, write-pr template).
+5. Change nothing else. End with a table: skill file, mode, what changed.</pre>
+        <p class="note"><span class="pl">Skille Matta Pococka to repo z folderem <code>skills/</code> zainstalowane jako wtyczka (<code>mattpocock-skills:tdd</code>). Prompt sprawdza, czy masz je jako wtyczkę albo jako przeniesione kopie, i ustawia flow na jedną wersję. Zatwierdź edycje w <code>.claude/</code>.</span><span class="en">Matt Pocock's skills are a repo with a <code>skills/</code> folder installed as a plugin (<code>mattpocock-skills:tdd</code>). The prompt checks whether you have them as a plugin or as ported copies and sets the flow to one variant. Approve the edits in <code>.claude/</code>.</span></p>
+      </section>
+
+      <section class="slide white" data-index="16" data-title-pl="Grilling" data-title-en="Grilling">
+        <p class="eyebrow">Tips &amp; tricks, 1</p>
+        <h2><span class="pl">Grilling: niech model przesłucha Ciebie</span><span class="en">Grilling: let the model question you</span></h2>
+        <pre class="term">Add a --json flag to the fwpe diff command. Grill me.
+
+Q1 - Purpose: Who consumes the JSON? Scripts and CI?
+-&gt; <span class="ok">Yes. Scripts and CI. Schema treated as a contract.</span>
+
+Q2 - Streams: with --json stdout holds only the JSON.
+-&gt; <span class="ok">Yes.</span></pre>
+        <div class="grid3" style="margin-top:22px">
+          <div class="panel card hot"><span class="tag"><span class="pl">Problem</span><span class="en">Problem</span></span><h3><span class="pl">Przekazanie intentu</span><span class="en">Passing on intent</span></h3><p><span class="pl">Model nie wie, o co Ci naprawdę chodzi, dopóki mu tego nie powiesz. To dziś jeden z największych problemów.</span><span class="en">The model does not know what you really want until you say it. Today this is one of the biggest problems.</span></p></div>
+          <div class="panel card cool"><span class="tag"><span class="pl">Jak działa</span><span class="en">How it works</span></span><h3><span class="pl">Rundy pytań z rekomendacją</span><span class="en">Rounds of questions with a recommendation</span></h3><p><span class="pl">Do każdego pytania model daje swoją odpowiedź, a „yes” ją przyjmuje. Fakty z kodu sprawdza sam.</span><span class="en">For each question the model gives its answer, and “yes” accepts it. It looks up the facts in the code itself.</span></p></div>
+          <div class="panel card ok"><span class="tag"><span class="pl">Nawyk</span><span class="en">Habit</span></span><h3><span class="pl">Dopisuj do każdego prompta</span><span class="en">Add it to every prompt</span></h3><p><span class="pl">Do każdej prośby dopisz „grill me”. Model rusza dopiero, gdy potwierdzisz wspólne zrozumienie.</span><span class="en">Add “grill me” to every request. The model starts only when you confirm a shared understanding.</span></p></div>
+        </div>
+        <p class="note"><span class="pl">Skill <code>grilling</code> Matta Pococka (MIT). W repo ćwiczeniowym jest jego kopia jako <code>/grilling</code>.</span><span class="en">The <code>grilling</code> skill by Matt Pocock (MIT). The exercise repo has a copy as <code>/grilling</code>.</span></p>
+      </section>
+
+      <section class="slide white" data-index="17" data-title-pl="Skille pisze AI" data-title-en="AI writes the skills">
+        <p class="eyebrow"><span class="pl">Tips &amp; tricks, 2</span><span class="en">Tips &amp; tricks, 2</span></p>
+        <h2><span class="pl">Skille pisze AI: poproś Claude'a, potem sprawdź wynik</span><span class="en">AI writes the skills: ask Claude, then check the result</span></h2>
+        <div class="grid2">
+          <pre class="term">Write a skill for our team: it turns a
+ticket into a test plan.
+Follow the pattern of
+.claude/skills/write-test-plan.
+Say in the description WHEN it runs,
+name the output file, and add a limit.
+
+/plugin install skill-creator@claude-plugins-official
+<span class="dim"># official plugin: tests a skill against a baseline</span></pre>
+          <div>
+            <div class="panel card"><span class="ico"><svg><use href="#i-search"/></svg></span><h3><span class="pl">Co sprawdzasz w wyniku</span><span class="en">What you check in the result</span></h3><ul><li><span class="pl"><code>description</code> mówi, kiedy skill się odpala</span><span class="en"><code>description</code> says when the skill runs</span></li><li><span class="pl">Jest plik wynikowy i warunek końca</span><span class="en">There is an output file and a stop condition</span></li><li><span class="pl">Jest limit prób i lista „nie rób”</span><span class="en">There is an attempt limit and a “do not” list</span></li><li><span class="pl">Skill jest krótki: szczegóły w plikach obok</span><span class="en">The skill is short: details live in files beside it</span></li></ul></div>
+          </div>
+        </div>
+        <p class="note"><span class="pl">Wtyczka <code>skill-creator</code> jest w oficjalnym marketplace (docs: code.claude.com/docs/en/skills). Instalacja wymaga dostępu do marketplace, więc u Was może być zablokowana: wtedy wystarczy sam prompt do Claude'a.</span><span class="en">The <code>skill-creator</code> plugin is in the official marketplace (docs: code.claude.com/docs/en/skills). Installing it needs marketplace access, which may be blocked for you: the prompt to Claude alone is enough.</span></p>
+      </section>
+
+      <section class="slide white" data-index="18" data-title-pl="doctor prompt-audit" data-title-en="doctor prompt-audit">
+        <p class="eyebrow"><span class="pl">Tips &amp; tricks, 3, na żywo</span><span class="en">Tips &amp; tricks, 3, live</span></p>
+        <h2><span class="pl"><code>/doctor prompt-audit</code>: przegląd instrukcji agenta</span><span class="en"><code>/doctor prompt-audit</code>: a review of the agent's instructions</span></h2>
+        <div class="grid2">
+          <pre class="term">/doctor prompt-audit
+<span class="dim"># CLAUDE.md, rules, skills, agents of this repo</span>
+
+/doctor prompt-audit .claude/skills/write-test-plan
+<span class="dim"># one skill, e.g. your own after the exercise</span></pre>
+          <div class="panel card"><span class="ico"><svg><use href="#i-search"/></svg></span><h3><span class="pl">Na co patrzymy</span><span class="en">What we look at</span></h3><ul><li><span class="pl">Sprzeczne lub zbędne instrukcje</span><span class="en">Conflicting or unneeded instructions</span></li><li><span class="pl">Opisy skilli, które nie mówią „kiedy”</span><span class="en">Skill descriptions that do not say “when”</span></li><li><span class="pl">Rzeczy w <code>CLAUDE.md</code>, które pasują do reguły z <code>paths:</code></span><span class="en">Things in <code>CLAUDE.md</code> that belong in a rule with <code>paths:</code></span></li></ul></div>
+        </div>
+        <p class="note"><span class="pl">Wymaga Claude Code v2.1.283 lub nowszego, alias <code>/checkup</code>. Uczestnicy mogą go potem odpalić na swoich modułach.</span><span class="en">Needs Claude Code v2.1.283 or later, alias <code>/checkup</code>. Participants can run it on their own modules later.</span></p>
+      </section>
+
+      <section class="slide white" data-index="19" data-title-pl="Sesje" data-title-en="Sessions">
+        <p class="eyebrow">Tips &amp; tricks, 4</p>
+        <h2><span class="pl">Nazwane sesje, rozgałęzienie i kontrola kosztu</span><span class="en">Named sessions, forks and cost control</span></h2>
+        <div class="grid2">
+          <pre class="term">claude -n act-6-s1
+<span class="dim"># named session, easy to find later</span>
+
+claude --resume act-6-s1 --fork-session
+<span class="dim"># continue in a copy, the original stays</span>
+
+/context        <span class="dim"># what fills the window</span>
+/usage          <span class="dim"># cost so far (/cost is an alias)</span></pre>
+          <div>
+            <div class="panel card hot"><h3><span class="pl">Zapas aktu</span><span class="en">Act backup</span></h3><p><span class="pl"><code>act.cmd N backup</code> robi to samo: tag z plikami plus <code>--resume</code> nagrania z <code>--fork-session</code>.</span><span class="en"><code>act.cmd N backup</code> does the same: a tag with the files plus <code>--resume</code> of a recording with <code>--fork-session</code>.</span></p></div>
+            <div class="panel card cool" style="margin-top:14px"><h3><span class="pl">Pliki to nie rozmowa</span><span class="en">Files are not the chat</span></h3><p><span class="pl">Resume wraca do rozmowy, ale nie przywraca plików. Dlatego zapas to tag i nagranie.</span><span class="en">Resume brings back the chat but not the files. That is why a backup is a tag and a recording.</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="20" data-title-pl="Gdy w skillu jest za dużo" data-title-en="When a skill is too big">
+        <p class="eyebrow">Tips &amp; tricks, 6</p>
+        <h2><span class="pl">Co Claude Code ładuje ze skilla i kiedy</span><span class="en">What Claude Code loads from a skill, and when</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Moment</span><span class="en">Moment</span></th><th><span class="pl">Co trafia do kontekstu</span><span class="en">What enters the context</span></th><th><span class="pl">Limit</span><span class="en">Limit</span></th></tr>
+          <tr><td><span class="pl">Start sesji</span><span class="en">Session start</span></td><td><span class="pl">nazwa + <code>description</code> każdego skilla</span><span class="en">name + <code>description</code> of every skill</span></td><td><span class="pl">1 536 znaków na wpis, budżet 1% okna kontekstu; przy przepełnieniu opisy znikają najrzadziej używanym</span><span class="en">1,536 characters per entry, a budget of 1% of the context window; on overflow the least used lose their descriptions</span></td></tr>
+          <tr><td><span class="pl">Wywołanie</span><span class="en">Invocation</span></td><td><span class="pl">cała treść <code>SKILL.md</code>, zostaje do końca sesji</span><span class="en">the whole <code>SKILL.md</code>, stays for the session</span></td><td><span class="pl">brak ucinania w docs; zalecenie: poniżej 500 linii</span><span class="en">no truncation in the docs; advice: under 500 lines</span></td></tr>
+          <tr><td><span class="pl">Po kompakcji</span><span class="en">After compaction</span></td><td><span class="pl">początek każdego wywołanego skilla</span><span class="en">the start of every invoked skill</span></td><td><span class="pl">pierwsze 5 000 tokenów skilla, razem 25 000; starsze skille mogą wypaść</span><span class="en">first 5,000 tokens per skill, 25,000 together; older skills may drop out</span></td></tr>
+        </table>
+        <div style="margin-top:18px">
+          <div class="panel card hot"><h3><span class="pl">Co z tego wynika</span><span class="en">What follows</span></h3><p><span class="pl">Najważniejsze instrukcje na górę. Szczegóły do osobnych plików linkowanych z <code>SKILL.md</code>. Kluczowe słowa na początek <code>description</code>.</span><span class="en">Most important instructions first. Details in separate files linked from <code>SKILL.md</code>. Key words at the start of the <code>description</code>.</span></p></div>
+        </div>
+        <p class="note"><span class="pl">Źródło: code.claude.com, strony skills i context-window, 20.12.2026. Pokaz: <code>/context</code> przed i po wywołaniu <code>/ticket-to-pr</code>.</span><span class="en">Source: code.claude.com, the skills and context-window pages, 20 Dec 2026. Demo: <code>/context</code> before and after calling <code>/ticket-to-pr</code>.</span></p>
+      </section>
+
+      <section class="slide white" data-index="21" data-title-pl="Panel 1 metadane skilla" data-title-en="Panel 1 skill metadata">
+        <p class="eyebrow"><span class="pl">Rozszerzony panel, 1 z 4</span><span class="en">Extended panel, 1 of 4</span></p>
+        <h2><span class="pl">Więcej metadanych skilla</span><span class="en">More skill metadata</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Pole / składnia</span><span class="en">Field / syntax</span></th><th><span class="pl">Co daje</span><span class="en">What it gives you</span></th></tr>
+          <tr><td><code>argument-hint</code></td><td><span class="pl">Podpowiedź argumentu przy <code>/nazwa</code>, np. <code>[story-id]</code>.</span><span class="en">An argument hint for <code>/name</code>, e.g. <code>[story-id]</code>.</span></td></tr>
+          <tr><td><code>$ARGUMENTS</code>, <code>$0</code></td><td><span class="pl">Argumenty w treści skilla; <code>$0</code> to pierwszy.</span><span class="en">Arguments in the skill body; <code>$0</code> is the first one.</span></td></tr>
+          <tr><td><code>paths</code></td><td><span class="pl">Skill dotyczy tylko pasujących plików.</span><span class="en">The skill applies only to matching files.</span></td></tr>
+          <tr><td><code>effort</code></td><td><span class="pl">Poziom wysiłku modelu dla skilla.</span><span class="en">The model's effort level for the skill.</span></td></tr>
+          <tr><td><code>user-invocable: false</code></td><td><span class="pl">Ukryty w menu <code>/</code>; używa go tylko Claude.</span><span class="en">Hidden from the <code>/</code> menu; only Claude uses it.</span></td></tr>
+          <tr><td><code>context: fork</code> + <code>agent: Explore</code></td><td><span class="pl">Skill działa w osobnym subagencie; do głównej rozmowy wraca wynik.</span><span class="en">The skill runs in a separate subagent; the result returns to the main chat.</span></td></tr>
+          <tr><td><code>!`git diff HEAD`</code></td><td><span class="pl">Wynik komendy trafia do skilla, zanim Claude go przeczyta. <code>review-diff</code> sam dostaje diff.</span><span class="en">The command output goes into the skill before Claude reads it. <code>review-diff</code> gets the diff by itself.</span></td></tr>
+        </table>
+      </section>
+
+      <section class="slide white" data-index="22" data-title-pl="Panel 2 agent i plan mode" data-title-en="Panel 2 agent and plan mode">
+        <p class="eyebrow"><span class="pl">Rozszerzony panel, 2 z 4</span><span class="en">Extended panel, 2 of 4</span></p>
+        <h2><span class="pl">Agent tylko do odczytu i plan mode</span><span class="en">A read-only agent and plan mode</span></h2>
+        <div class="grid2">
+          <div>
+            <pre class="term">---
+name: reviewer
+description: Independent read-only reviewer
+  for specs and diffs ...
+model: opus
+tools: Read, Grep, Glob
+---</pre>
+            <p class="note"><span class="pl"><code>tools:</code> wymusza tylko odczyt. <code>model: haiku</code> w agencie <code>code-scout</code> tnie koszt wyszukiwania. Wywołanie wprost: <code>@agent-reviewer</code>.</span><span class="en"><code>tools:</code> enforces read-only. <code>model: haiku</code> in the <code>code-scout</code> agent cuts the cost of searching. Direct call: <code>@agent-reviewer</code>.</span></p>
+          </div>
+          <div>
+            <table class="t">
+              <tr><th><span class="pl">Skrót</span><span class="en">Shortcut</span></th><th><span class="pl">Działanie</span><span class="en">Effect</span></th></tr>
+              <tr><td><code>Shift+Tab</code></td><td><span class="pl">Przełącza tryby uprawnień, w tym plan mode</span><span class="en">Cycles permission modes, including plan mode</span></td></tr>
+              <tr><td><code>/plan</code></td><td><span class="pl">Wejście w plan mode</span><span class="en">Enter plan mode</span></td></tr>
+              <tr><td><code>Ctrl+G</code></td><td><span class="pl">Otwiera prompt w zewnętrznym edytorze</span><span class="en">Opens the prompt in an external editor</span></td></tr>
+            </table>
+            <p class="note"><span class="pl">Plan mode: Claude czyta i planuje, nie zmienia plików, dopóki nie zaakceptujesz planu.</span><span class="en">Plan mode: Claude reads and plans, and changes no files until you accept the plan.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="23" data-title-pl="Panel 3 rozmowa" data-title-en="Panel 3 conversation">
+        <p class="eyebrow"><span class="pl">Rozszerzony panel, 3 z 4</span><span class="en">Extended panel, 3 of 4</span></p>
+        <h2><span class="pl">Sterowanie rozmową</span><span class="en">Steering the conversation</span></h2>
+        <table class="t">
+          <tr><th><span class="pl">Komenda</span><span class="en">Command</span></th><th><span class="pl">Co robi</span><span class="en">What it does</span></th></tr>
+          <tr><td><code>/rewind</code>, <span class="pl">2×</span><span class="en">2×</span> <code>Esc</code></td><td><span class="pl">Cofa kod i rozmowę do punktu. 2× <code>Esc</code> tylko przy pustym polu. Zmian zrobionych przez Bash nie cofa.</span><span class="en">Rewinds code and chat to a point. 2× <code>Esc</code> only with an empty prompt. Changes made through Bash are not undone.</span></td></tr>
+          <tr><td><code>/btw</code></td><td><span class="pl">Pytanie poboczne bez dopisywania do historii.</span><span class="en">A side question that is not added to the history.</span></td></tr>
+          <tr><td><code>/branch</code></td><td><span class="pl">Rozgałęzienie rozmowy, żeby spróbować innej drogi.</span><span class="en">A fork of the conversation to try another path.</span></td></tr>
+          <tr><td><code>/clear &lt;nazwa&gt;</code></td><td><span class="pl">Czyści kontekst i nadaje poprzedniej rozmowie etykietę w <code>/resume</code>.</span><span class="en">Clears the context and labels the previous conversation in <code>/resume</code>.</span></td></tr>
+          <tr><td><code>/compact &lt;fokus&gt;</code></td><td><span class="pl">Streszcza historię z naciskiem na podany temat.</span><span class="en">Summarises the history with a focus on the given topic.</span></td></tr>
+          <tr><td><code>/context all</code></td><td><span class="pl">Szczegóły okna, w tym załadowane pliki pamięci.</span><span class="en">Window details, including loaded memory files.</span></td></tr>
+          <tr><td><code>/usage</code></td><td><span class="pl">Koszt sesji; rozbicie na skille i subagentów tylko na części planów.</span><span class="en">Session cost; the split by skill and subagent only on some plans.</span></td></tr>
+        </table>
+      </section>
+
+      <section class="slide white" data-index="24" data-title-pl="Panel 4 pamięć i tryb bez okna" data-title-en="Panel 4 memory and headless mode">
+        <p class="eyebrow"><span class="pl">Rozszerzony panel, 4 z 4</span><span class="en">Extended panel, 4 of 4</span></p>
+        <h2><span class="pl">Pamięć projektu i jednorazowy przebieg</span><span class="en">Project memory and a one-off run</span></h2>
+        <div class="grid2">
+          <div>
+            <pre class="term">---
+paths:
+  - "src/**"
+  - "tests/**"
+---
+# C++ rules for src/ and tests/</pre>
+            <p class="note"><span class="pl"><code>.claude/rules/*.md</code> z <code>paths:</code> ładuje się tylko przy pasujących plikach. <code>CLAUDE.md</code> poniżej 200 linii; <code>@import</code> nie zmniejsza kontekstu.</span><span class="en"><code>.claude/rules/*.md</code> with <code>paths:</code> loads only for matching files. Keep <code>CLAUDE.md</code> under 200 lines; <code>@import</code> does not shrink the context.</span></p>
+          </div>
+          <div>
+            <pre class="term">claude -p "Review work/EPIC-112/spec.md
+  with the review-spec skill" \
+  --allowedTools "Read,Grep,Glob" \
+  --max-turns 5</pre>
+            <p class="note"><span class="pl">Jednorazowy przebieg bez okna, np. ponowne spec review. <code>--max-turns</code> działa tylko z <code>-p</code>. Tryb <code>-p</code> startuje w trybie uprawnień <code>default</code>.</span><span class="en">A one-off run without the UI, e.g. a repeated spec review. <code>--max-turns</code> works only with <code>-p</code>. <code>-p</code> starts in the <code>default</code> permission mode.</span></p>
+            <p class="note"><span class="pl">Własny styl odpowiedzi: <code>.claude/output-styles/</code>, przełączany <code>/output-style</code>.</span><span class="en">Your own answer style: <code>.claude/output-styles/</code>, switched with <code>/output-style</code>.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide white" data-index="25" data-title-pl="Trzy źródła marnowania tokenów" data-title-en="Three sources of wasted tokens">
+        <p class="eyebrow"><span class="pl">Koszt, każde mierzone osobno</span><span class="en">Cost, each measured separately</span></p>
+        <h2><span class="pl">Trzy źródła marnowania tokenów</span><span class="en">Three sources of wasted tokens</span></h2>
+        <div class="grid3 tok">
+          <div class="panel card hot"><span class="ico"><svg><use href="#i-terminal"/></svg></span><span class="tag"><span class="pl">Zaszumione logi</span><span class="en">Noisy logs</span></span><h3><span class="pl">Haiku streszcza log</span><span class="en">Haiku summarises the log</span></h3><p><span class="pl">Pełny log z builda do <code>code-scout</code>; do głównego kontekstu trafia krótkie streszczenie.</span><span class="en">The full build log goes to <code>code-scout</code>; a short summary reaches the main context.</span></p><div class="chip"><span class="tile"><svg><use href="#i-terminal"/></svg></span><span><b><span class="pl">Gotowy agent</span><span class="en">Ready-made agent</span></b><code>code-scout</code></span></div></div>
+          <div class="panel card cool"><span class="ico"><svg><use href="#i-message"/></svg></span><span class="tag"><span class="pl">Rozwlekłe odpowiedzi</span><span class="en">Verbose answers</span></span><h3><span class="pl">Reguła formatu</span><span class="en">A format rule</span></h3><p><span class="pl">Status krótki, do przeskanowania: komponent, błąd, czas, wpływ, co zweryfikowano, czego nie, kto dalej.</span><span class="en">A short, scannable status: component, error, time, impact, what was verified, what was not, who is next.</span></p><div class="chip"><span class="tile dark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAAB0CAIAAADSEyEKAAADEklEQVR42u2dTY7iMBCFXcaJ2MKOJdyOw+RSXAJ2IEEkUIICQpFY5GcW1qDpNBMatbHLznu7hqembDl2PqpSCAFBEARBEARBkPciRqHQk2Datn3XAz2fps5bP/FghX6ZlMlk0pmauq4vl8tbHkhIKeM4TpLkdrudTqc8z/M8z7Isy7Lj8bhcLokoiqKXHqUUJlNIKYUQ8/n8fD63X9U0Tdu2q9VqPB4LIRaLRY8njmMppf5vjkfk9uP1eVJVVVmW+vp9TFZVVW3b3u937ez36H2Aw+mkmGygenER0b+n0OP1lx4+B73EtoMJZS0uJ6M+YZqmebzS+bPfozcBInJ+7Svnu6eegiiKOsd0HMcdEOrx6GnlsJOOnC9MKeX1ei3LcjabbbfbNE0Ph8N+v0/TdLfbJUmyXq+jKCqKosez2WyklJ0VHTIp2WTwwHn/h5z+v3vy77dN/R7nvE98OH06nXZGXtd1URTvekLmfVOcbsrjN++b4nRTHju8L/lzuimPHd5X/DndL94HemJCwfK/5HS/eF/x53RTHju8P+LP6aY8fHgfYsbypjjdiCcQljfF6UY8YHmwPFgeLA+WB8uD5SGwPFgeLA+W/zgp+ZgH/1zMZOSi7nlL37U8XReP9UJ/9f0RBb0nvuV5+VkvY3a5Qk3l3E09BeJx7p5bbbzftfrcauP5xCPDqI3nE48KqTaeQzxAT7B82CzPja+dx6PCqI3nE88ojNr48Gr1IU4595DiISY5d241AGB5sDxYHiwPlgfLg+UhsDxYHiw/ZJanQT97/oGxE4ecu8EpcJ67Jz45d2sry0HuPtR+dG7GFV4/OpvjkkPoR2dzXGoI/ehsjgvoCZb3l+WD6Udnc1xqCP3obI5rNJwct51xofedrYcWfKlp5/b9A/nHxZxq/pGXR15eIC+PvDzy8sjLg+XB8sjLIy+PvPwA8/L4TTrbz8tb431f6gTIozy4x5yO3nfofYfed+h9h953QE+wPFgeve/Q+w6979DHfsgiC7dNBvva/d4zoF9NtOmBIAiCIAiCoLD0B9ao8ZF60aqJAAAAAElFTkSuQmCC" alt="caveman"></span><span><b><span class="pl">Gotowy skill</span><span class="en">Ready-made skill</span></b><code>caveman</code></span></div></div>
+          <div class="panel card ok"><span class="ico"><svg><use href="#i-scissors"/></svg></span><span class="tag"><span class="pl">Przerośnięte diffy</span><span class="en">Oversized diffs</span></span><h3><span class="pl">Najmniejsza zmiana</span><span class="en">The smallest change</span></h3><p><span class="pl">Najmniejsza zmiana, która spełnia test. Mniej do przeczytania w review.</span><span class="en">The smallest change that satisfies the test. Less to read in review.</span></p><div class="chip"><span class="tile"><img src="data:image/png;base64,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" alt="ponytail"></span><span><b><span class="pl">Gotowy skill</span><span class="en">Ready-made skill</span></b><code>ponytail</code></span></div></div>
+        </div>
+        <p class="note"><span class="pl">Mniejszy log nie znaczy tańszej sesji o tyle samo. Mierz <code>/usage</code> przed i po.</span><span class="en">A smaller log does not mean a session that much cheaper. Measure <code>/usage</code> before and after.</span><span class="pl"> Logo: projekty caveman i ponytail (MIT).</span><span class="en"> Logos: the caveman and ponytail projects (MIT).</span></p>
+      </section>
+
+      <section class="slide white" data-index="26" data-title-pl="Ćwiczenie INC-2291" data-title-en="Exercise INC-2291">
+        <p class="eyebrow"><span class="pl">Ćwiczenie, 30 minut</span><span class="en">Exercise, 30 minutes</span></p>
+        <h2><span class="pl">INC-2291: wysokie porty nie są blokowane</span><span class="en">INC-2291: high ports are not blocked</span></h2>
+        <div class="grid2">
+          <pre class="term">fwpe eval \
+  -p incidents/INC-2291/policy-2026-11-02.txt \
+  -k incidents/INC-2291/capture-2026-11-03.txt -w 1
+
+<span class="bad">allow  #5/outbound-tcp  tcp 10.4.7.21:53122 -> 185.220.101.4:4444</span></pre>
+          <ol class="checklist">
+            <li><b>1</b><span><span class="pl">Reprodukcja z plików incydentu</span><span class="en">Reproduce from the incident files</span></span></li>
+            <li><b>2</b><span><span class="pl">Hipotezy z dowodami, także dla tropu dyżurnego</span><span class="en">Hypotheses with evidence, also for the on-call lead</span></span></li>
+            <li><b>3</b><span><span class="pl">Test regresyjny, który pada</span><span class="en">A regression test that fails</span></span></li>
+            <li><b>4</b><span><span class="pl">Poprawka i raport walidacji</span><span class="en">A fix and a validation report</span></span></li>
+          </ol>
+        </div>
+        <p class="note"><span class="pl">Status incydentu krótki i kompletny, zgodnie z <code>CLAUDE.md</code>.</span><span class="en">Incident status short and complete, as <code>CLAUDE.md</code> asks.</span></p>
+      </section>
+
+      <section class="slide dark" data-index="27" data-title-pl="Podsumowanie" data-title-en="Summary">
+        <p class="eyebrow"><span class="pl">Podsumowanie</span><span class="en">Summary</span></p>
+        <h2><span class="pl">Co zabieracie do prawdziwej pracy</span><span class="en">What you take to real work</span></h2>
+        <div class="grid3">
+          <div class="panel card"><span class="ico"><svg><use href="#i-book"/></svg></span><h3><span class="pl">3–5 reguł do <code>CLAUDE.md</code></span><span class="en">3–5 rules for <code>CLAUDE.md</code></span></h3><p><span class="pl">Z wyników <code>/retro</code> obu dni. Do zespołowego repo.</span><span class="en">From the <code>/retro</code> results of both days. Into the team repo.</span></p></div>
+          <div class="panel card"><span class="ico"><svg><use href="#i-flag"/></svg></span><h3><span class="pl">Jeden prawdziwy ticket</span><span class="en">One real ticket</span></h3><p><span class="pl">W tym tygodniu: <code>/ticket-to-pr</code> od archeologii do <code>PR.md</code>, z dwiema bramkami.</span><span class="en">This week: <code>/ticket-to-pr</code> from archeology to <code>PR.md</code>, with two gates.</span></p></div>
+          <div class="panel card"><span class="ico"><svg><use href="#i-layers"/></svg></span><h3><span class="pl">Wspólne miejsce na skille</span><span class="en">A shared place for skills</span></h3><p><span class="pl">Start w <code>.claude/skills/</code> repo, potem wspólne repo. Zmiany przez PR.</span><span class="en">Start in the repo <code>.claude/skills/</code>, then a shared repo. Changes through PRs.</span></p></div>
+        </div>
+        <p class="note"><span class="pl">Zaufanie przez weryfikowalność: każdy krok zostawia artefakt, każdy „pass” ma komendę i kod wyjścia.</span><span class="en">Trust through verifiability: every step leaves an artifact, every “pass” has a command and an exit code.</span></p>
+      </section>
+
+      <section class="slide dark" data-index="28" data-title-pl="Pytania" data-title-en="Questions">
+        <div style="position:absolute;left:68px;top:220px;z-index:2">
+          <p class="eyebrow"><span class="pl">Dziękujemy</span><span class="en">Thank you</span></p>
+          <h1><span class="pl">Pytania?</span><span class="en">Questions?</span></h1>
+          <p class="lead"><span class="pl">Repo ćwiczeniowe zostaje u was. Skille i agenci działają na waszym kodzie bez zmian.</span><span class="en">You keep the exercise repo. The skills and agents work on your code without changes.</span></p>
+        </div>
+        <div class="hero-orbit"></div>
+        <svg class="mascot" viewBox="0 0 15 10" shape-rendering="crispEdges" aria-hidden="true"><g fill="#d97757"><rect x="2" y="0" width="11" height="6"/><rect x="0" y="2" width="2" height="2"/><rect x="13" y="2" width="2" height="2"/><rect x="3" y="6" width="1" height="3"/><rect x="5" y="6" width="1" height="3"/><rect x="9" y="6" width="1" height="3"/><rect x="11" y="6" width="1" height="3"/></g><g fill="#1c2127"><rect x="4" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/></g></svg>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="progress"></div>
+  <div id="help"><span class="pl">←/→ slajdy · L język · G siatka · T motyw · F pełny ekran · H panel · Alt+A admin</span><span class="en">←/→ slides · L language · G grid · T theme · F full screen · H controls · Alt+A admin</span></div>
+  <nav id="controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">‹</button><span id="counter">01 / 24</span><button id="next" aria-label="Next slide">›</button><button id="lang" aria-label="Switch language">PL/EN</button></nav>
+
+  <div id="admin" aria-hidden="true">
+    <section class="admin-card">
+      <p class="eyebrow">Admin</p><h3><span class="pl">Wygląd i eksport</span><span class="en">Display and export</span></h3>
+      <div class="admin-row"><button data-theme-choice="paloalto">Palo Alto</button><button data-theme-choice="ocean">Ocean</button><button data-theme-choice="forest">Forest</button><button data-theme-choice="mono">Mono</button><button id="printDeck">Print / PDF</button><button id="closeAdmin"><span class="pl">Zamknij</span><span class="en">Close</span></button></div>
+      <div class="shortcuts"><span><b>← / →</b> <span class="pl">nawigacja</span><span class="en">navigate</span></span><span><b>Space</b> <span class="pl">kolejny element</span><span class="en">reveal fragment</span></span><span><b>L</b> <span class="pl">język PL/EN</span><span class="en">language PL/EN</span></span><span><b>G</b> <span class="pl">siatka</span><span class="en">grid view</span></span><span><b>F</b> <span class="pl">pełny ekran</span><span class="en">full screen</span></span><span><b>H</b> <span class="pl">ukryj panel</span><span class="en">hide controls</span></span><span><b>T</b> <span class="pl">motyw</span><span class="en">theme</span></span><span><b>Home / End</b> <span class="pl">pierwszy / ostatni</span><span class="en">first / last</span></span></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const stage = document.getElementById('stage');
+      const progress = document.getElementById('progress');
+      const counter = document.getElementById('counter');
+      const controls = document.getElementById('controls');
+      const admin = document.getElementById('admin');
+      const themes = ['paloalto','ocean','forest','mono'];
+      const LANG_KEY = 'fwpe-workshop-lang';
+      let index = 0;
+
+      function lang() { return document.documentElement.lang === 'en' ? 'en' : 'pl'; }
+      function setLang(value) {
+        document.documentElement.lang = value;
+        try { localStorage.setItem(LANG_KEY, value); } catch (e) {}
+        updateTitle();
+      }
+      function updateTitle() {
+        const s = slides[index];
+        const t = s.dataset['title' + (lang() === 'en' ? 'En' : 'Pl')] || '';
+        document.title = `${t} · ${lang() === 'en' ? 'Day' : 'Dzień'} 2`;
+      }
+      function fit() {
+        if (document.body.classList.contains('grid-mode')) return;
+        stage.style.transform = `scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`;
+      }
+      function fragments(slide = slides[index]) { return [...slide.querySelectorAll('.fragment')]; }
+      function show(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+        fragments().forEach(item => item.classList.remove('visible'));
+        counter.textContent = `${String(index + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        updateTitle();
+        history.replaceState(null, '', `#${index + 1}`);
+      }
+      function forward() {
+        const hidden = fragments().find(item => !item.classList.contains('visible'));
+        if (hidden) hidden.classList.add('visible'); else show(index + 1);
+      }
+      function back() {
+        const visible = fragments().filter(item => item.classList.contains('visible'));
+        if (visible.length) visible.at(-1).classList.remove('visible'); else show(index - 1);
+      }
+      function toggleGrid(force) {
+        const on = typeof force === 'boolean' ? force : !document.body.classList.contains('grid-mode');
+        document.body.classList.toggle('grid-mode', on);
+        stage.style.transform = '';
+        if (!on) fit();
+      }
+      function toggleAdmin(force) {
+        const open = typeof force === 'boolean' ? force : !admin.classList.contains('open');
+        admin.classList.toggle('open', open); admin.setAttribute('aria-hidden', String(!open));
+      }
+      document.getElementById('prev').addEventListener('click', back);
+      document.getElementById('next').addEventListener('click', forward);
+      document.getElementById('lang').addEventListener('click', () => setLang(lang() === 'pl' ? 'en' : 'pl'));
+      document.getElementById('closeAdmin').addEventListener('click', () => toggleAdmin(false));
+      document.getElementById('printDeck').addEventListener('click', () => window.print());
+      document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.themeChoice; }));
+      slides.forEach((slide, i) => slide.addEventListener('click', () => { if (document.body.classList.contains('grid-mode')) { toggleGrid(false); show(i); } }));
+      addEventListener('resize', fit);
+      addEventListener('keydown', event => {
+        if (event.altKey && event.key.toLowerCase() === 'a') { event.preventDefault(); toggleAdmin(); return; }
+        if (admin.classList.contains('open') && event.key === 'Escape') { toggleAdmin(false); return; }
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const k = event.key.toLowerCase();
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') { event.preventDefault(); forward(); }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); back(); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+        if (k === 'l') setLang(lang() === 'pl' ? 'en' : 'pl');
+        if (k === 'g') toggleGrid();
+        if (event.key === 'Escape' && document.body.classList.contains('grid-mode')) toggleGrid(false);
+        if (k === 'h') controls.classList.toggle('hidden');
+        if (k === 't') { const c = document.documentElement.dataset.theme; document.documentElement.dataset.theme = themes[(themes.indexOf(c) + 1) % themes.length]; }
+        if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      });
+      let saved = null;
+      try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+      document.documentElement.lang = saved === 'en' ? 'en' : 'pl';
+      index = Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1) || 1) - 1));
+      fit(); show(index);
+    })();
+  </script>
+</body>
+</html>
